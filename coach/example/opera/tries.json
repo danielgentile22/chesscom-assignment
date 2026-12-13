@@ -1,0 +1,176 @@
+{
+ "0:g5f6": {
+  "moment": 0,
+  "move": "Bxf6",
+  "uci": "g5f6",
+  "classification": "mistake",
+  "before": 82.3,
+  "after": 58.7,
+  "line": {
+   "uci": "g5f6",
+   "moves": [
+    "Bxf6",
+    "Qxf6",
+    "Nxb5",
+    "cxb5",
+    "Bxb5+",
+    "Nc6"
+   ]
+  },
+  "verified": true,
+  "issues": [],
+  "explanation": {
+   "headline": "Bxf6 trades off your bishop too early",
+   "what_happened": "You tried `Bxf6`, taking the knight on f6, but after `Qxf6` the black queen recaptures and also defends the pawn on f7. Your bishop on c4 was also left attacked by the pawn on b5.",
+   "why_it_matters": "After `Bxf6 Qxf6 Nxb5 cxb5 Bxb5+ Nc6`, the engine ends up with you a pawn down and the position roughly balanced. The game move `Nxb5` keeps the bishop on g5 in place: if `Qb4+`, then `Nc3 Qxb3 axb3 a5` leaves you a pawn up with your win chance holding at 82%. Giving up the bishop on f6 removes the pin and pressure on Black's knight, and it costs you about 24 points of winning chances.",
+   "lesson": "Before cashing in a pinning piece with a capture, check whether keeping the pin creates stronger threats than the trade does, and check which of your other pieces stay under attack.",
+   "verdict": "mistake",
+   "standing_after": "balanced"
+  }
+ },
+ "0:c4b5": {
+  "moment": 0,
+  "move": "Bxb5",
+  "uci": "c4b5",
+  "classification": "mistake",
+  "before": 82.3,
+  "after": 52.8,
+  "line": {
+   "uci": "c4b5",
+   "moves": [
+    "Bxb5",
+    "cxb5",
+    "Nd5",
+    "Qd6",
+    "Bxf6",
+    "gxf6"
+   ]
+  },
+  "verified": true,
+  "issues": [],
+  "explanation": {
+   "headline": "Bishop takes b5 drops a piece for a pawn",
+   "what_happened": "You tried `Bxb5`, but the bishop on b5 is attacked by the pawn on c6, and after `cxb5` you've given a bishop for a single pawn. Your win chance drops from 82% to 53%.",
+   "why_it_matters": "After `cxb5` the engine continues `Nd5` hitting the queen on e7, `Qd6` defending the knight on f6, then `Bxf6` `gxf6`, and the line stops with you down 2 pawns of material, though you can still recapture on f6. The game move `Nxb5` keeps the bishop on c4. After `Qb4+` `Nc3` `Qxb3` `axb3` `a5` you end up a pawn ahead.",
+   "lesson": "Before capturing a pawn, check which of your pieces can recapture and whether your capturing piece can simply be taken back.",
+   "verdict": "mistake",
+   "standing_after": "balanced"
+  }
+ },
+ "1:g5f6": {
+  "moment": 1,
+  "move": "Bxf6",
+  "uci": "g5f6",
+  "classification": "inaccuracy",
+  "before": 92.5,
+  "after": 78.8,
+  "line": {
+   "uci": "g5f6",
+   "moves": [
+    "Bxf6",
+    "Qb4+",
+    "Qxb4",
+    "Bxb4+",
+    "c3",
+    "Bxc3+"
+   ]
+  },
+  "verified": true,
+  "issues": [],
+  "explanation": {
+   "headline": "Grabbing the knight lets Black trade queens",
+   "what_happened": "You tried `Bxf6`, taking the knight on f6 and hitting the queen on e7, but Black answers `Qb4+`, checking and attacking your bishop on b5 and pawn on e4. After `Qxb4` `Bxb4+` `c3` `Bxc3+` the queens are off the board.",
+   "why_it_matters": "With queens traded, your attack loses most of its force. You stay better, but your win chance drops from 92% to 79%. The game move `O-O-O` keeps the queens on and brings the rook straight to the d-file: after `Rd8` `Rxd7` `Rxd7` `Rd1` you pile up on the pinned knight on d7, and the engine rates this 92% even though you are down material at the end of that line.",
+   "lesson": "When you lead in development and are attacking, bring your last pieces into play instead of making captures that let the defender trade queens.",
+   "verdict": "inaccuracy",
+   "standing_after": "reviewed_player"
+  }
+ },
+ "1:a1d1": {
+  "moment": 1,
+  "move": "Rd1",
+  "uci": "a1d1",
+  "classification": "mistake",
+  "before": 92.5,
+  "after": 68.3,
+  "line": {
+   "uci": "a1d1",
+   "moves": [
+    "Rd1",
+    "Rb8",
+    "c3",
+    "Rd8",
+    "O-O",
+    "h6"
+   ]
+  },
+  "verified": true,
+  "issues": [],
+  "explanation": {
+   "headline": "Rd1 is slow; castling queenside keeps the attack",
+   "what_happened": "You tried `Rd1`, putting a rook on the d-file, but it leaves your king in the centre and your pawn on e4 is attacked by the knight on f6. The engine's best line is `Rb8` `c3` `Rd8` `O-O` `h6`, where Black regroups and harasses your bishop on g5.",
+   "why_it_matters": "The game move `O-O-O` does two jobs in one: it tucks your king away and brings the rook to d1 with tempo. After `O-O-O` `Rd8` `Rxd7` `Rxd7` `Rd1` `Qb4`, your pieces pour onto the pinned knight and the d-file even though you give up material. With `Rd1` you spend extra moves like `c3` and `O-O`, and Black gets time to defend, so your win chance drops from 92% to 68%.",
+   "lesson": "When you lead in development, choose moves that activate a piece and secure your king at the same time, because every wasted tempo lets the defender untangle.",
+   "verdict": "mistake",
+   "standing_after": "reviewed_player"
+  }
+ },
+ "2:h2h4": {
+  "moment": 2,
+  "move": "h4",
+  "uci": "h2h4",
+  "classification": "blunder",
+  "before": 100.0,
+  "after": 1.9,
+  "line": {
+   "uci": "h2h4",
+   "moves": [
+    "h4",
+    "f6",
+    "Be3",
+    "Qxa2",
+    "c3",
+    "Be7"
+   ]
+  },
+  "verified": true,
+  "issues": [],
+  "explanation": {
+   "headline": "Missing mate in one: `Rd8#` ends the game",
+   "what_happened": "You tried `h4`, but `Rd8#` was checkmate on the spot. After `h4`, Black can answer `f6`, hitting your bishop on g5, and after `Be3` the queen takes your loose pawn with `Qxa2`.",
+   "why_it_matters": "You are down 10 pawns of material, so your attack is the only thing keeping you winning. `Rd8#` cashes it in at once, but the slow `h4` gives Black time to chase your bishop, grab a pawn and develop with `Be7`. Your win chance drops from 100% to 2%.",
+   "lesson": "When you've sacrificed material for an attack, look for checks first, especially checkmates, before making a quiet move.",
+   "verdict": "blunder",
+   "standing_after": "opponent"
+  }
+ },
+ "2:c1b1": {
+  "moment": 2,
+  "move": "Kb1",
+  "uci": "c1b1",
+  "classification": "blunder",
+  "before": 100.0,
+  "after": 1.9,
+  "line": {
+   "uci": "c1b1",
+   "moves": [
+    "Kb1",
+    "Be7",
+    "h4",
+    "f6",
+    "Be3",
+    "O-O"
+   ]
+  },
+  "verified": true,
+  "issues": [],
+  "explanation": {
+   "headline": "Kb1 misses mate in one with Rd8#",
+   "what_happened": "You tried `Kb1`, which defends your pawn on a2, but you had `Rd8#`, which ends the game on the spot. After `Kb1`, Black answers `Be7`, attacking your bishop on g5.",
+   "why_it_matters": "You are down 10 pawns of material, so your attack is everything. Checkmate makes the material count irrelevant, but a quiet king move gives Black time to consolidate. In the engine line `Kb1` `Be7` `h4` `f6` `Be3` `O-O`, Black chases your bishop and castles to safety, and your win chance drops from 100% to about 2%.",
+   "lesson": "When you have sacrificed material for an attack, look at every check first, especially before making a defensive move.",
+   "verdict": "blunder",
+   "standing_after": "opponent"
+  }
+ }
+}

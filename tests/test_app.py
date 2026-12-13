@@ -143,7 +143,11 @@ def test_local_example_is_playable(client):
     ):
         assert client.get("/static/" + path).status_code == 200
 
-    example = client.get("/static/example.json").json()
+    for name, plies in (("blitz", 62), ("opera", 33)):
+        example_is_playable(client.get(f"/static/examples/{name}.json").json(), plies)
+
+
+def example_is_playable(example, plies):
     moments = example["review"]["moments"]
     assert len(moments) == 3
     for moment in moments:
@@ -157,7 +161,7 @@ def test_local_example_is_playable(client):
         assert board.parse_san(move["san"]).uci() == move["uci"]
         board.push_san(move["san"])
         assert board.fen() == move["fen"]
-    assert len(example["review"]["moves"]) == 62
+    assert len(example["review"]["moves"]) == plies
 
 
 def test_replay_survives_zero_key_moments(trap_game, completed):

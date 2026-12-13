@@ -106,7 +106,8 @@ input::placeholder { color: #bbb9ae; }
 .primary:hover { background: #bce888; }
 .icon { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2; fill: none; }
 #lookup-status:not(:empty) { margin-top: .75rem; }
-#demo { margin-top: 1rem; }
+#examples { margin-top: 1rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem 1.25rem; }
+#examples span { flex-basis: 100%; color: var(--muted); }
 #preview { width: min(100%, 56vh, 490px); justify-self: end; }
 figcaption { margin-top: 1rem; gap: 1.25rem; font-size: .92rem; font-weight: 600; }
 figcaption > :first-child { margin-right: auto; color: var(--muted); }

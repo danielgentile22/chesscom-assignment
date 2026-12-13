@@ -14,8 +14,9 @@ With [uv](https://docs.astral.sh/uv/) installed, from the project root:
 uv run uvicorn coach.app:app
 ```
 
-Open [localhost:8000](http://localhost:8000) in a desktop browser and choose **Explore an
-example review**. The example needs no API key, and there is no frontend build or separate
+Open [localhost:8000](http://localhost:8000) in a desktop browser and choose one of the two
+example reviews: a 3-minute game between two top players, or Morphy's Opera Game (Paris, 1858),
+reviewed from Morphy's side. The examples need no API key, and there is no frontend build or separate
 engine install: Stockfish 19 lite, the board, pieces and fonts are served locally.
 
 For new coaching, copy `.env.example` to `.env`, set `ANTHROPIC_API_KEY` and restart. Enter a
@@ -147,8 +148,10 @@ to the end-of-line material and defence facts above. Method, all runs and caveat
   the h3 pawn from falling by shielding the knight on f3; h3 is actually safe because `Bxh3`
   runs into 24. Bxc6, forking both rooks. The `Bd3` tried move says Black "must" answer `Rac8`
   (`Qd6` is nearly as good). The `Ne5` tried move says material "stays level for now" where
-  White is a pawn down until it recaptures on c3. I left the model's text as written rather
-  than correct it by hand.
+  White is a pawn down until it recaptures on c3. The Opera Game example has one more: at
+  10. Nxb5 and in the `Bxb5` tried move, a line ending `Bxf6 gxf6` is called two pawns down
+  "though you could recapture on f6", but `Nxf6+` there loses the knight to `Qxf6`. I left the
+  model's text as written rather than correct it by hand.
 - Only three moments are coached, chosen by size with a slot kept for a strong move; other
   mistakes are labelled in the move list but not explained.
 - The first pass can miss things. Moments are chosen from a shallow search, so a tactic that
@@ -180,10 +183,11 @@ to the end-of-line material and defence facts above. Method, all runs and caveat
 
 ## Time spent
 
-About 4 hours 30 minutes of work, against the brief's suggested 4 hours. It was done in one
-sitting on 2026-12-13, from 07:46 to 12:54, a span of about 5 hours 10 minutes that includes
-breaks. The logged work sessions add up to 158 minutes; the other 112 minutes of work fell
-between them and aren't split by part. The per-session log is in [TIMELOG.md](TIMELOG.md).
+About 4 hours 40 minutes of work, against the brief's suggested 4 hours. Most of it was done
+in one sitting on 2026-12-13, from 07:46 to 12:54, a span of about 5 hours 10 minutes that
+includes breaks; an 8-minute session at 17:00 added the second example review. The logged work
+sessions add up to 166 minutes; the other 112 minutes of work fell between them and aren't
+split by part. The per-session log is in [TIMELOG.md](TIMELOG.md).
 
 | Part | Minutes |
 |------|---------|
@@ -191,12 +195,12 @@ between them and aren't split by part. The per-session log is in [TIMELOG.md](TI
 | Planning | 50 |
 | Core build | 18 |
 | Prompt and context engineering | 5 |
-| Frontend | 28 |
+| Frontend | 36 |
 | Testing and evaluation | 41 |
 | Write-up | 11 |
-| **Logged sessions** | **158** |
+| **Logged sessions** | **166** |
 | Other work between sessions (not split by part) | 112 |
-| **Total work** | **270** |
+| **Total work** | **278** |
 
 ## AI usage
 
@@ -229,7 +233,7 @@ the commits record the changes.
 - **Explain this move:** at a Key moment, choose **Compare moves**, play a different move and
   select **Explain this move**. Stockfish grades it as the deep pass grades a game move, and the
   coach explains it with the same prompt and verifier, compared with the game move. One model
-  call per new move, cached after that. In the example, the engine's alternatives at each Key
+  call per new move, cached after that. In the examples, the engine's alternatives at each Key
   moment are pre-explained and work without an API key; other moves need one.
 - **Summary** holds the game recap and study suggestions, with links back to their Key moments.
 
@@ -257,9 +261,11 @@ Run one local worker. Restarting it clears the recent game lists and coaching jo
 caches up to ten game analyses. Model responses and CLI analyses use `.cache/`. The optional CLI
 uses native Stockfish on PATH or at `STOCKFISH_PATH` and may report different evaluations.
 
-The example review is rebuilt from the committed game and browser engine results in
-`coach/example/` with `uv run python -m coach.example` (needs an API key). It rewrites
-`coach/static/example.json` and the pre-explained tried moves in `coach/example/tries.json`.
+Each example review is rebuilt from its committed game and browser engine results in
+`coach/example/<name>/` with `uv run python -m coach.example <name>` (`blitz` or `opera`; no
+name rebuilds both; needs an API key). It rewrites `coach/static/examples/<name>.json` and the
+pre-explained tried moves in `coach/example/<name>/tries.json`. The Opera Game's engine results
+came from the app's own browser engine, run in headless Chrome.
 
 ```sh
 uv run pytest -q
@@ -271,8 +277,9 @@ desktop Chrome, and I reviewed the results: the
 [53-move win](https://www.chess.com/game/live/189523117420) replays all 106 moves through
 53...a1=Q+ with three coached positions; the [22-move loss](https://www.chess.com/game/live/189359775774)
 follows the actual 14...Nxe5 and finishes at 22.Qxg7#; the bundled
-[example](https://www.chess.com/game/live/189523119746) uses all 62 moves, with coaching for
-White's moves 19, 23 and 25.
+[blitz example](https://www.chess.com/game/live/189523119746) uses all 62 moves, with coaching
+for White's moves 19, 23 and 25; the [Opera Game](https://en.wikipedia.org/wiki/Opera_Game)
+example replays all 33 moves to 17. Rd8#, with coaching for Morphy's moves 10, 12 and 17.
 
 See [the project plan](docs/PLAN.md) for the pipeline and
 [third-party credits](coach/static/vendor/README.md) for the engine, board, rules library and

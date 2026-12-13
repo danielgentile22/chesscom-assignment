@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StringConstraints
 
 from coach.analyze import DEFAULT_SETTINGS, SearchLine, deepen, read_game, scan
-from coach.example import example, shipped_tries
+from coach.example import EXAMPLES, example, shipped_tries
 from coach.explain import CoachModel, explain_moment
 from coach.fetch import PlayerNotFound, recent_games
 from coach.models import EngineLine, Game, GameAnalysis, VerifiedReview
@@ -213,9 +213,10 @@ class TryRequest(BaseModel):
 @app.post("/jobs/{job_id}/tries")
 async def explain_try(job_id: str, request: TryRequest):
     """Explain a Tried move with the same Explain prompt and verifier as a Key moment."""
-    if job_id == "example":
-        game, analysis = example()
-        shipped = shipped_tries().get(f"{request.moment}:{request.line.pv[0]}")
+    name = job_id.removeprefix("example-")
+    if job_id.startswith("example-") and name in EXAMPLES:
+        game, analysis = example(name)
+        shipped = shipped_tries(name).get(f"{request.moment}:{request.line.pv[0]}")
         if shipped:
             return shipped  # pre-explained, so the example works without an API key
     else:

@@ -27,6 +27,7 @@ About 4 hours 30 minutes (270 minutes) of work in all. It was done in one sittin
 | 2026-12-13 | 12:08 | 12:11 | 3 | Write-up | Appended the review session, with the reviewers' reports, to `transcripts/conversation.md` |
 | 2026-12-13 | 12:31 | 12:36 | 5 | Testing and evaluation | Engine-only middle condition (engine verdict and best line, no Fact sheet) added to the evaluation and run; hand check of its five explanations; write-ups rewritten around three conditions (70 tests passing) |
 | 2026-12-13 | 12:51 | 12:54 | 3 | Write-up | Appended the evaluation follow-up to `transcripts/conversation.md` |
+| 2026-12-13 | 17:00 | 17:08 | 8 | Frontend | Second example review: Morphy's Opera Game, reviewed as Morphy, with engine results from the browser engine in headless Chrome, coaching and 6 pre-explained tried moves (all verified, one misleading phrase documented); home page offers both examples; checked in Chrome without an API key (75 tests passing) |
 
 ## Totals by part
 
@@ -36,11 +37,11 @@ About 4 hours 30 minutes (270 minutes) of work in all. It was done in one sittin
 | Planning | 50 |
 | Core build | 18 |
 | Prompt and context engineering | 5 |
-| Frontend | 28 |
+| Frontend | 36 |
 | Testing and evaluation | 41 |
 | Write-up | 11 |
-| **Logged sessions** | **158** |
+| **Logged sessions** | **166** |
 | Other work between sessions (not split by part) | 112 |
-| **Total work** | **270** |
+| **Total work** | **278** |
 
 The AI agent transcript is exported from the coding session at the end and committed under `transcripts/`: [transcripts/conversation.md](transcripts/conversation.md).

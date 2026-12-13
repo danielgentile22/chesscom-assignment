@@ -109,6 +109,8 @@ ENGINE_ONLY_SYSTEM = (
 
 
 def _time_control(tc: str, time_class: str) -> str:
+    if tc == "-":  # a game played without a clock
+        return f"untimed ({time_class})"
     if "/" in tc:  # daily: "1/86400"
         days = int(tc.split("/")[1]) // 86400
         return f"daily, {days} day{'s' if days != 1 else ''} per move"

@@ -15,6 +15,7 @@ function show(id) {
 
 function timeControl(game) {
   const control = game.time_control;
+  if (control === "-") return `${titleCase(game.time_class)} · no clock`;
   if (control.includes("/")) {
     const days = Number(control.split("/")[1]) / 86400;
     return days === 1 ? "Daily · 1 day per move" : `Daily · ${days} days per move`;
@@ -28,7 +29,8 @@ function match(game) {
   const me = game[game.color];
   const opponent = game[game.color === "white" ? "black" : "white"];
   const result = game.result === "1/2-1/2" ? "Draw" : me.result === "win" ? "Win" : "Loss";
-  const date = new Date(game.end_time * 1000).toLocaleString(undefined, {
+  // An example older than Chess.com carries its own date label.
+  const date = game.when ?? new Date(game.end_time * 1000).toLocaleString(undefined, {
     dateStyle: "medium", timeStyle: "short",
   });
   const name = opponent.username + (opponent.rating ? ` (${opponent.rating})` : "");
@@ -51,7 +53,8 @@ byId("lookup").onsubmit = async event => {
     username.focus();
     return;
   }
-  const controls = [username, event.currentTarget.querySelector("button"), byId("demo")];
+  const controls = [username, event.currentTarget.querySelector("button"),
+    ...byId("examples").querySelectorAll("button")];
   controls.forEach(control => control.disabled = true);
   status.textContent = "Loading recent games…";
   try {
@@ -134,16 +137,22 @@ function present(game, review, example = false, jobId = null) {
   };
 }
 
-async function loadExample() {
-  const { game, review } = await request("/static/example.json");
-  const first = review.moments[0];
-  byId("preview").hidden = false;
-  const sample = createBoard(byId("sample-board"), game.color, first);
-  markPosition(sample, first);
-  byId("sample-legend").append(element("span", "Move " + first.number),
-    ...variations(first).map(([type, label, line]) => element("span", label + " " + line.moves[0], "key " + type)));
-  byId("demo").onclick = () => present(game, review, true, "example");
-  byId("demo").hidden = false;
+async function loadExample(link, preview) {
+  const name = link.dataset.example;
+  const { game, review } = await request(`/static/examples/${name}.json`);
+  if (preview) {
+    const first = review.moments[0];
+    byId("preview").hidden = false;
+    const sample = createBoard(byId("sample-board"), game.color, first);
+    markPosition(sample, first);
+    byId("sample-legend").append(element("span", "Move " + first.number),
+      ...variations(first).map(([type, label, line]) => element("span", label + " " + line.moves[0], "key " + type)));
+  }
+  link.onclick = () => present(game, review, true, "example-" + name);
+  link.hidden = false;
+  byId("examples").hidden = false;
 }
 
-loadExample().catch(() => { byId("preview").hidden = true; });
+// The first example also fills the home page's sample board.
+byId("examples").querySelectorAll("button").forEach((link, i) =>
+  loadExample(link, i === 0).catch(() => { if (i === 0) byId("preview").hidden = true; }));
