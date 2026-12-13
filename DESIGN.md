@@ -16,5 +16,8 @@ played and a solid blue arrow for the engine choice. When they match, use
 one arrow. Engine lines and custom variations have their own cursor and a
 visible way back to the game.
 
-The current layout places the board on the left and stacks coaching above
-the move list on the right. The final desktop layout is still open.
+The desktop review uses layout B. The evaluation graph and move list share
+the left column. The board, clocks and playback controls stay in the center.
+The right column contains the Coach and Summary tabs. Each Key moment has a
+separate row with the move, symbol and classification. The move list and
+coaching scroll independently so the position stays visible while reading.

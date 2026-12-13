@@ -151,7 +151,7 @@ export function openReview(game, review) {
     const move = moves[m.ply];
     const control = button(notation(move), () => go(m.ply + 1));
     control.prepend(badge(move.classification));
-    control.title = "Key moment · " + titleCase(move.classification);
+    control.append(element("span", titleCase(move.classification), "grade"));
     return control;
   }));
 
