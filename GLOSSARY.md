@@ -27,7 +27,7 @@ The chess engine's judgment of how good a position is for one side, and which mo
 _Avoid_: Eval score, rating (a rating belongs to a player)
 
 **Key moment**:
-A move by the **Reviewed player** that mattered most to the game's outcome, good or bad. A **Game review** has three to five of them.
+A move by the **Reviewed player** that mattered most to the game's outcome, good or bad. A **Game review** has three of them, or fewer when the game doesn't offer three, and includes a strong move when the game has one.
 _Avoid_: Mistake (a key moment can be a strong move), highlight
 
 **Move classification**:
@@ -55,4 +55,22 @@ The general takeaway a **Reviewed player** should carry into future games from a
 _Avoid_: Tip, advice
 
 **Coaching explanation**:
-The language model's plain-language account of a **Key moment**: what happened, why the engine judges it as it does, and what to learn from it.
+The language model's plain-language account of a **Key moment**: what happened, why the engine judges it as it does, and its **Lesson**.
+
+**Unverified explanation**:
+A **Coaching explanation** that still mentions a move outside its **Fact sheet**, or contradicts the **Engine evaluation**, after one correction attempt. It's shown with a visible mark rather than hidden.
+
+**Study suggestion**:
+A concrete thing to practise, drawn from the **Lessons** of one **Game review**.
+
+### Evaluation
+
+**Grounded explanation**:
+A **Coaching explanation** written from the full **Fact sheet**.
+
+**Ungrounded explanation**:
+A **Coaching explanation** written from the bare move list and the move number alone, used only as the comparison baseline.
+
+**Invented move**:
+A move mentioned in a **Coaching explanation** that is illegal in the position or absent from its **Fact sheet**.
+_Avoid_: Hallucination (too broad)
