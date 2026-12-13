@@ -46,5 +46,13 @@ A move that gave away a large part of the **Reviewed player**'s chances, often t
 A move that was the single one keeping the position, where every alternative would have lost a large part of the **Reviewed player**'s chances.
 _Avoid_: Brilliant move, great move (Chess.com's own labels, which mean something else)
 
+**Fact sheet**:
+Everything known to be true about one **Key moment**, taken from the game and the **Engine evaluation**. It's the only material the coach may draw on: a move or line absent from it may not appear in a **Coaching explanation**.
+_Avoid_: Context, prompt data
+
+**Lesson**:
+The general takeaway a **Reviewed player** should carry into future games from a **Key moment**.
+_Avoid_: Tip, advice
+
 **Coaching explanation**:
 The language model's plain-language account of a **Key moment**: what happened, why the engine judges it as it does, and what to learn from it.
