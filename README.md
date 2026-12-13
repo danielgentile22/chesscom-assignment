@@ -23,6 +23,110 @@ select one of the last 20 finished standard games. Coaching sends Fact sheets
 to Anthropic and may incur charges. If coaching fails, the completed replay
 and engine results remain available.
 
+## How it works
+
+```text
+Chess.com API ──► Fetch ──► Analyze (Stockfish) ──► Fact sheets ──► Explain (Claude) ──► Verify ──► Summarize
+                  last 20     pass 1: every move      one per          one call per        code only    from verified
+                  games       pass 2: 3 Key moments   Key moment       Key moment          + 1 retry    explanations
+```
+
+1. **Fetch** ([coach/fetch.py](coach/fetch.py)) reads the player's monthly archives from
+   Chess.com's Published Data API and keeps the last 20 finished standard games.
+2. **Analyze** runs Stockfish twice. The first pass scores every move for the graph and the
+   move list. Up to three **Key moments** are then chosen from the Reviewed player's moves
+   by win probability lost (Lichess's formula and cutoffs), keeping a strong move when the
+   game has one and filling empty slots with instructive positions, so a clean game still
+   gets coaching. The second, deeper pass checks only those moments, with the
+   engine's top three moves and their continuations. In the web app both passes run in a
+   browser Web Worker ([ADR 0004](docs/adr/0004-browser-analysis.md)); the CLI and the
+   evaluation use native Stockfish ([coach/analyze.py](coach/analyze.py)).
+3. **Fact sheets** ([coach/facts.py](coach/facts.py)) turn each moment into facts computed
+   in code: win chances before and after, the classification, material balance, pieces
+   left in danger, and for each candidate move whether it checks, captures or threatens
+   something, and what the best reply does.
+4. **Explain** ([coach/explain.py](coach/explain.py)) makes one Claude call per Key moment,
+   run concurrently, with structured JSON output.
+5. **Verify** ([coach/verify.py](coach/verify.py)) is plain code. Every move an explanation
+   mentions must be in its Fact sheet, and its verdict and "who stands better" must match
+   the engine. A failure gets one retry carrying the verifier's exact complaint; a second
+   failure is shown marked **Unverified**.
+6. **Summarize** writes a two-sentence recap and one or two Study suggestions from the
+   verified explanations only, and may name no moves.
+
+The guiding rule is [ADR 0001](docs/adr/0001-engine-judges-model-explains.md): the engine
+judges moves, the model only explains them. [ADR 0002](docs/adr/0002-narrow-model-calls-and-closed-fact-sheet.md)
+records why the work is split into narrow calls with a closed list of allowed moves.
+
+## Context and prompting strategy
+
+- **One moment per call.** Each Explain call sees a single Fact sheet and nothing else, so
+  a bad answer can be traced to one input and fixed there, and the three calls run in
+  parallel.
+- **Facts, not a board.** Models read board diagrams and FEN poorly, so the Fact sheet
+  states what code can work out: "best reply `exf5` captures a pawn", "the next best move
+  would have left a 50% win chance". The FEN is included only for reference.
+- **A closed list of moves.** The Fact sheet ends with every move the coach may mention.
+  Moves must be written in backticks so the verifier can find them, and squares must not
+  be, so they aren't mistaken for pawn moves.
+- **The verdict is given, not asked for.** The model must echo the engine's classification
+  and standing; the verifier rejects any disagreement. This stops "great move!" on a
+  blunder.
+- **Feedback, not resampling.** A failed check is sent back as a specific correction ("`d3`
+  is not in the fact sheet's moves") instead of silently retrying.
+- **Rating-aware depth.** Below 1200 the coach names the basic idea; above 2000 it talks in
+  concrete lines.
+- **Summary from checked text only,** so it can't repeat an unverified claim.
+- **Model:** Claude Opus 5.5 at medium effort, with server-side refusal fallback. Answers are
+  cached on disk by prompt version, model, prompt and schema, so re-runs are free.
+
+## Evaluation
+
+Grounded explanations (the Fact sheet in the prompt) against an ungrounded baseline (the
+move list only), on 27 Key moments from 9 games by players rated about 1100, 1550 and 2200.
+Both are scored by the same verifier.
+
+| | Grounded | Ungrounded |
+|---|---|---|
+| Explanations with an invented move | 0/27 | 10/27 (37%) |
+| Invented moves: legal but never graded / illegal | 0 / 0 | 10 / 3 |
+| Verdict contradicts the engine | 0/27 | 12/27 (44%) |
+| Passed every check | 27/27 | 5/27 (19%) |
+
+Moves the baseline quoted from the actual game don't count as invented. Method, a hand check
+of five moments and caveats are in [evals/README.md](evals/README.md).
+
+## Limitations
+
+- **Prose claims aren't checked.** The verifier checks moves, the verdict and the standing.
+  A sentence such as "this weakens the dark squares" is unscored. The hand check in the
+  evaluation is the only evidence for those.
+- **Only three moments are coached.** A game with more decisive mistakes gets coaching on
+  the three largest; the rest are labelled in the move list but not explained.
+- **The first pass can miss things.** Moments are chosen from a shallow search; a tactic
+  that only shows at depth 18 may never reach the deep pass.
+- **Engine scores vary slightly** between runs, between the browser and native builds, and
+  with the time caps. Each review is cached, so one review stays consistent.
+- **The browser is trusted** to report engine scores honestly. Fine locally; a hosted
+  version would need server-side analysis.
+- **Bare pawn pushes** written without backticks ("e4") can't be told apart from squares in
+  prose, so they're only checked when backticked, which the prompt requires.
+- **No follow-up questions** yet: the coach explains, but you can't ask it why.
+- **Local, single user:** one coaching job at a time, desktop layout only.
+
+## What I'd do next
+
+1. **Follow-up questions** about a Key moment, answered from the same Fact sheet and
+   checked by the same verifier.
+2. **Ask the model to cite its facts.** Each claim would point to the Fact sheet line it
+   rests on, so prose could be checked too.
+3. **Rating-aware moments with Maia.** Maia predicts how likely a player at a given rating
+   is to find a move. That would separate a hard Only move from an obvious one, and a
+   natural-looking blunder from a careless one.
+4. **Patterns across games:** the same Lesson showing up in several of the last 20 games
+   is the best study advice.
+5. **A larger evaluation** with repeated runs and a second human rater for the prose.
+
 ## Using the board
 
 - The loading screen stays up while Stockfish evaluates the game, checks the
@@ -61,22 +165,6 @@ An **Unverified explanation** failed a check after one retry. Checks cover move
 mentions, classification and standing. They cannot verify every tactical claim
 in prose. Only checked explanations contribute to the summary.
 
-## Evaluation
-
-Grounded explanations (the Fact sheet in the prompt) against an ungrounded baseline (the
-move list only), on 27 Key moments from 9 games by players rated about 1100, 1550 and 2200.
-Both are scored by the same verifier.
-
-| | Grounded | Ungrounded |
-|---|---|---|
-| Explanations with an invented move | 0/27 | 10/27 (37%) |
-| Invented moves: legal but never graded / illegal | 0 / 0 | 10 / 3 |
-| Verdict contradicts the engine | 0/27 | 12/27 (44%) |
-| Passed every check | 27/27 | 5/27 (19%) |
-
-Moves the baseline quoted from the actual game don't count as invented. Method, a hand check
-of five moments and caveats are in [evals/README.md](evals/README.md).
-
 ## Local state and CLI
 
 Run one local worker. Restarting it clears the recent game lists and coaching
@@ -104,3 +192,25 @@ See [the project plan](docs/PLAN.md) for the pipeline and
 [third-party credits](coach/static/vendor/README.md) for the engine, board,
 rules library and piece licenses. Font licenses ship in
 [the fonts directory](coach/static/fonts/).
+
+## Time spent
+
+About 103 minutes of logged work, against the brief's suggested 4 hours. The per-session log is in [TIMELOG.md](TIMELOG.md).
+
+| Part | Minutes |
+|------|---------|
+| Setup | 5 |
+| Planning | 50 |
+| Core build | 14 |
+| Prompt and context engineering |  |
+| Frontend | 24 |
+| Testing and evaluation | 8 |
+| Write-up | 2 |
+| **Total** | 103 |
+
+## AI usage
+
+Built with Claude Code as the coding agent. Every design decision was made with me in a
+question-and-answer planning session, recorded in [docs/PLAN.md](docs/PLAN.md),
+[GLOSSARY.md](GLOSSARY.md) and [docs/adr/](docs/adr/). The full agent transcript is in
+[transcripts/](transcripts/).
