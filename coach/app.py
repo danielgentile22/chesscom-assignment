@@ -1,13 +1,11 @@
 """Local, single-worker web app for choosing and reviewing recent games."""
 
-import asyncio
 import logging
 from pathlib import Path
 from typing import Annotated
 from uuid import uuid4
 
 import anthropic
-import chess
 import httpx
 from dotenv import load_dotenv
 from fastapi import BackgroundTasks, FastAPI, HTTPException
@@ -15,8 +13,9 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, StringConstraints
 
+from coach.analyze import DEFAULT_SETTINGS, SearchLine, deepen, read_game, scan
 from coach.fetch import PlayerNotFound, recent_games
-from coach.models import EngineLine, Game, VerifiedReview
+from coach.models import EngineLine, Game, GameAnalysis, VerifiedReview
 from coach.review import review_game
 
 load_dotenv()
@@ -32,10 +31,24 @@ class Selection(BaseModel):
     game_id: str
 
 
+class FirstPass(Selection):
+    searches: list[list[SearchLine]]
+
+    def analyze(self, game: Game) -> GameAnalysis:
+        try:
+            return scan(game, self.username, self.searches)
+        except ValueError:
+            raise HTTPException(422, "Invalid engine scan. Restart the review.") from None
+
+
+class CompletedSearch(FirstPass):
+    deep: list[list[SearchLine]]
+
+
 class Job(BaseModel):
     id: str
     selection: Selection
-    stage: str = "analyzing"
+    stage: str = "explaining"
     fraction: float = 0
     review: dict | None = None
     error: str | None = None
@@ -74,83 +87,102 @@ async def list_games(username: Username):
     ]
 
 
-def _line(fen: str, line: EngineLine) -> dict:
-    """Let the page step through an engine line without a second chess rules library."""
-    board = chess.Board(fen)
-    positions = []
-    for san in line.pv_san:
-        board.push_san(san)
-        positions.append(board.board_fen())
-    return {"uci": line.move_uci, "moves": line.pv_san, "positions": positions}
+def selected_game(selection: Selection) -> Game:
+    recent = games.get(selection.username.lower(), [])
+    game = next((g for g in recent if g.id == selection.game_id), None)
+    if not game:
+        raise HTTPException(404, "This game is no longer available. Reload recent games.")
+    return game
 
 
-def review_view(review: VerifiedReview) -> dict:
+@app.post("/positions")
+async def game_positions(selection: Selection):
+    pgn = read_game(selected_game(selection))
+    return {
+        "fen": pgn.board().fen(),
+        "moves": [m.uci() for m in pgn.mainline_moves()],
+        "terminal": pgn.end().board().is_game_over(),
+        "settings": DEFAULT_SETTINGS,
+        "version": DEFAULT_SETTINGS.key(),
+    }
+
+
+@app.post("/candidates")
+async def candidates(first: FirstPass):
+    analysis = first.analyze(selected_game(first))
+    return [m.ply for m in analysis.key_moments]
+
+
+def _line(line: EngineLine) -> dict:
+    return {"uci": line.move_uci, "moves": line.pv_san}
+
+
+def review_view(analysis: GameAnalysis, review: VerifiedReview | None = None) -> dict:
     moments = []
-    for item in review.moments:
-        m = item.fact_sheet.moment
+    for i, m in enumerate(analysis.key_moments):
+        item = review.moments[i] if review else None
+        verification = item.verification if item else None
         moments.append(
             {
+                "ply": m.ply,
                 "number": m.move_number,
                 "fen": m.fen_before,
-                "played": _line(m.fen_before, m.played),
-                "best": _line(m.fen_before, m.best_lines[0]),
+                "played": _line(m.played),
+                "best": _line(m.best_lines[0]),
                 "classification": m.classification,
                 "before": m.win_before,
                 "after": m.win_after,
-                "verified": item.verified,
-                "issues": [i.detail for i in item.verification.issues] if item.verification else [],
-                "explanation": item.explanation,
+                "verified": item.verified if item else False,
+                "issues": [issue.detail for issue in verification.issues] if verification else [],
+                "explanation": item.explanation if item else None,
             }
         )
-    return {"moments": moments, "summary": review.summary}
+    return {
+        "start": {"fen": analysis.start_fen, "cp": analysis.start_cp, "mate": analysis.start_mate},
+        "moves": analysis.replay,
+        "moments": moments,
+        "summary": review.summary if review else None,
+    }
 
 
-async def run_job(job: Job, game: Game) -> None:
-    loop = asyncio.get_running_loop()
-
-    # Stockfish reports from a worker thread. Keep all job mutations on the event loop.
-    def progress(stage: str, fraction: float) -> None:
-        loop.call_soon_threadsafe(job.report, stage, fraction)
-
+async def run_job(job: Job, game: Game, analysis: GameAnalysis) -> None:
     try:
-        result = await review_game(game, job.selection.username, progress=progress)
-        job.review = review_view(result)
-        job.stage, job.fraction = "done", 1
-        return
-    except anthropic.AuthenticationError:
-        job.error = "Check ANTHROPIC_API_KEY in .env and restart the app."
+        result = await review_game(
+            game, job.selection.username, progress=job.report, analysis=analysis
+        )
+        job.review = review_view(analysis, result)
     except anthropic.AnthropicError:
-        job.error = "The coach couldn’t respond. Check the API settings and try again."
-    except (FileNotFoundError, RuntimeError) as exc:
-        if isinstance(exc, FileNotFoundError) or "Stockfish not found" in str(exc):
-            job.error = "Install Stockfish or set STOCKFISH_PATH in .env and restart the app."
-        else:
-            job.error = "Couldn’t finish this review. Try another game."
+        job.review = review_view(analysis)
+        job.review["notice"] = (
+            "Coaching unavailable. Check the Anthropic API settings. Engine analysis is ready."
+        )
     except Exception as exc:
-        # Provider error bodies may contain sensitive information.
         logging.error("Review %s failed (%s)", job.id, type(exc).__name__)
         job.error = "Couldn’t finish this review. Try another game."
-    job.stage = "failed"
+        job.stage = "failed"
+        return
+    job.stage, job.fraction = "done", 1
 
 
 @app.post("/jobs", status_code=202)
-async def start_job(selection: Selection, background: BackgroundTasks):
-    selection.username = selection.username.lower()
+async def start_job(search: CompletedSearch, background: BackgroundTasks):
+    selection = Selection(username=search.username.lower(), game_id=search.game_id)
     for job in jobs.values():
         if job.stage not in ("done", "failed"):
             if job.selection == selection:
                 return {"id": job.id}
             raise HTTPException(409, "A review is running. Try again when it finishes.")
 
-    recent = games.get(selection.username, [])
-    game = next((g for g in recent if g.id == selection.game_id), None)
-    if not game:
-        raise HTTPException(404, "This game is no longer available. Reload recent games.")
+    game = selected_game(selection)
+    try:
+        analysis = deepen(search.analyze(game), search.deep)
+    except ValueError:
+        raise HTTPException(422, "Invalid engine continuation. Restart the review.") from None
     job = Job(id=uuid4().hex, selection=selection)
     jobs[job.id] = job
     if len(jobs) > 20:
         del jobs[next(iter(jobs))]
-    background.add_task(run_job, job, game)
+    background.add_task(run_job, job, game, analysis)
     return {"id": job.id}
 
 

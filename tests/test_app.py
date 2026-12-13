@@ -1,12 +1,14 @@
-import asyncio
 from unittest.mock import AsyncMock
 
+import chess
 import httpx
 import pytest
 from fastapi.testclient import TestClient
 
 from coach import app as web
-from coach.models import Color, ReviewedMoment, VerifiedReview
+from coach.analyze import read_game
+from coach.facts import build_fact_sheets
+from coach.models import ReviewedMoment, VerifiedReview
 
 
 @pytest.fixture
@@ -39,22 +41,41 @@ def test_lookup_failed(client, error, status):
 SELECTION = {"username": "Trapped", "game_id": "fixture-trap"}
 
 
-def test_review_flow(client, monkeypatch, trap_game, trap_sheet):
-    async def review(game, username, progress):
+@pytest.fixture
+def completed(trap_game):
+    game = read_game(trap_game)
+    board = game.board()
+    scans = []
+    for played in game.mainline_moves():
+        alternative = next((m for m in board.legal_moves if m != played), None)
+        scans.append(
+            [{"score": 10, "mate": False, "pv": [m.uci()]} for m in (played, alternative) if m]
+        )
+        board.push(played)
+    scans.append([])
+    first = web.FirstPass(**SELECTION, searches=scans)
+    deep = [scans[m.ply] for m in first.analyze(trap_game).key_moments]
+    return {**SELECTION, "searches": scans, "deep": deep}
+
+
+def test_review_flow(client, monkeypatch, trap_game, completed):
+    async def review(game, username, progress, analysis):
         assert game == trap_game and username == "trapped"
-        await asyncio.to_thread(progress, "analyzing", 0.75)
+        progress("summarizing", 0)
         return VerifiedReview(
             game=game,
             username=username,
-            color=Color.WHITE,
+            color=analysis.color,
+            analysis=analysis,
             moments=[
                 ReviewedMoment(
-                    fact_sheet=trap_sheet,
+                    fact_sheet=sheet,
                     explanation=None,
                     verification=None,
                     verified=False,
                     attempts=2,
                 )
+                for sheet in build_fact_sheets(game, analysis)
             ],
             summary=None,
             model="test",
@@ -62,43 +83,49 @@ def test_review_flow(client, monkeypatch, trap_game, trap_sheet):
         )
 
     monkeypatch.setattr(web, "review_game", review)
-    assert client.post("/jobs", json=SELECTION).status_code == 404
+    assert client.post("/jobs", json=completed).status_code == 404
     client.get("/players/trapped/games")
-    response = client.post("/jobs", json=SELECTION)
+    setup = client.post("/positions", json=SELECTION).json()
+    assert setup["terminal"] and len(setup["moves"]) == 14
+    chosen = client.post("/candidates", json=completed).json()
+    response = client.post("/jobs", json=completed)
     assert response.status_code == 202
     job = client.get("/jobs/" + response.json()["id"]).json()
     assert job["stage"] == "done" and job["fraction"] == 1
-    (moment,) = job["review"]["moments"]
-    assert not moment["verified"] and moment["explanation"] is None
-    assert moment["played"]["uci"] == "e5f7"
-    assert moment["best"]["moves"] == ["Bxf7+", "Ke7", "O-O"]
-    assert moment["best"]["positions"][-1].endswith("/RNBQ1RK1")
+    assert [m["ply"] for m in job["review"]["moments"]] == chosen
+    assert [m["uci"] for m in job["review"]["moves"]] == setup["moves"]
+    assert job["review"]["moves"][-1]["mate"] == 0
     web.recent_games.assert_awaited_once()
 
 
-def test_job_failure_is_safe_to_display(client, monkeypatch):
+def test_invalid_browser_result_is_rejected(client, completed):
+    client.get("/players/trapped/games")
+    completed["searches"][0][0]["pv"] = ["e2e6"]
+    assert client.post("/jobs", json=completed).status_code == 422
+
+
+def test_job_failure_is_safe_to_display(client, monkeypatch, completed):
     monkeypatch.setattr(web, "review_game", AsyncMock(side_effect=ValueError("private details")))
     client.get("/players/trapped/games")
-    job_id = client.post("/jobs", json=SELECTION).json()["id"]
+    job_id = client.post("/jobs", json=completed).json()["id"]
     job = client.get("/jobs/" + job_id).json()
     assert job["stage"] == "failed" and job["error"]
     assert "private details" not in job["error"]
     assert client.get("/jobs/unknown").status_code == 404
 
 
-def test_poll_and_duplicate_starts(client):
+def test_poll_and_duplicate_starts(client, completed):
     selection = web.Selection(username="trapped", game_id="fixture-trap")
     job = web.Job(id="running", selection=selection)
     web.jobs[job.id] = job
     job.report("analyzing", 0.4)
     assert client.get("/jobs/running").json()["fraction"] == 0.4
-    assert client.post("/jobs", json=SELECTION).json()["id"] == "running"
-    other = {**SELECTION, "game_id": "other"}
+    assert client.post("/jobs", json=completed).json()["id"] == "running"
+    other = {**completed, "game_id": "other"}
     assert client.post("/jobs", json=other).status_code == 409
 
 
 def test_local_example_is_playable(client):
-    import chess
 
     page = client.get("/")
     assert page.status_code == 200 and "/static/app.js" in page.text
@@ -118,6 +145,11 @@ def test_local_example_is_playable(client):
         for line in (moment["played"], moment["best"]):
             board = chess.Board(moment["fen"])
             assert board.parse_san(line["moves"][0]).uci() == line["uci"]
-            for move, position in zip(line["moves"], line["positions"], strict=True):
+            for move in line["moves"]:
                 board.push_san(move)
-                assert board.board_fen() == position
+    board = chess.Board(example["review"]["start"]["fen"])
+    for move in example["review"]["moves"]:
+        assert board.parse_san(move["san"]).uci() == move["uci"]
+        board.push_san(move["san"])
+        assert board.fen() == move["fen"]
+    assert len(example["review"]["moves"]) == 62
