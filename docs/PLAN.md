@@ -1,6 +1,6 @@
 # Plan
 
-Design decisions from the planning session on 2026-12-13. Terms are defined in `GLOSSARY.md`; the two architectural decisions are in `docs/adr/`.
+Design decisions from the planning session on 2026-12-13. Terms are defined in `GLOSSARY.md`; the architectural decisions are in `docs/adr/`.
 
 ## Core flow
 
@@ -15,7 +15,7 @@ Enter a Chess.com username, pick one of the last 20 games, and get a **Game revi
 | 3. Facts | `coach/facts.py` | Build one **Fact sheet** per moment |
 | 4. Explain | `coach/explain.py` | One model call per moment (run concurrently), JSON out; then one Summarize call over verified explanations |
 | 5. Verify | `coach/verify.py` | Code only: moves legal and in the fact sheet, verdict matches engine; one retry with feedback, else mark unverified |
-| 6. UI | `coach/app.py`, `coach/static/` | FastAPI; `POST` starts a job, page polls `GET /jobs/{id}`; plain HTML/JS with an MIT board library, arrows for played and best move |
+| 6. UI | `coach/app.py`, `coach/static/` | FastAPI; `POST` starts a job, page polls `GET /jobs/{id}`; plain HTML/JS with cm-chessboard, one board with selectable Key moments, arrows and playable lines for played and best moves |
 | 7. Evaluate | `evals/` | Grounded vs ungrounded on the same moments, about 8 games from 2–3 players at different ratings; count invented moves, illegal moves, contradictions; hand-check about 5 |
 
 Stages pass typed models: `Game`, `KeyMoment`, `FactSheet`, `Explanation`, `VerifiedReview`.
