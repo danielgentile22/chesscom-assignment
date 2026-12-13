@@ -25,7 +25,7 @@ Stages pass typed models: `Game`, `KeyMoment`, `FactSheet`, `Explanation`, `Veri
 - **Classification:** drop in win probability (Lichess formula). Inaccuracy ≥10, mistake ≥20, blunder ≥30 percentage points.
 - **Only move:** player chose the engine's best move, the second-best loses ≥20 points, and the position is undecided (player's win probability 10–90% before the move).
 - **Key moments:** **Reviewed player**'s moves only, ranked by size, exactly 3 (fewer if the game lacks them), at least one strong move when one exists, opening and decided positions skipped.
-- **Engine:** threads = cores − 2; results cached per game on disk.
+- **Engine:** 4 threads; each search stops at its depth or a time cap (0.5 s in pass 1, 4 s in pass 2), whichever comes first, because one sharp position took 33 s to reach depth 18. Results cached per game on disk.
 - **Model:** Claude Opus 5.5 (`claude-opus-5-5`), name set in `.env`. Responses cached on disk by fact-sheet content and prompt version.
 
 ## Fact sheet contents

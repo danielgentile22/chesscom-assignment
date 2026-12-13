@@ -1,0 +1,141 @@
+"""Typed data passed between pipeline stages. Terms follow GLOSSARY.md."""
+
+from __future__ import annotations
+
+from enum import StrEnum
+
+from pydantic import BaseModel
+
+
+class Color(StrEnum):
+    WHITE = "white"
+    BLACK = "black"
+
+
+class Side(BaseModel):
+    username: str
+    rating: int | None
+    result: str  # Chess.com result code: "win", "checkmated", "resigned", "timeout", ...
+
+
+class Game(BaseModel):
+    """A finished standard-chess game from a Chess.com monthly archive."""
+
+    id: str
+    url: str
+    pgn: str
+    white: Side
+    black: Side
+    time_class: str  # bullet, blitz, rapid, daily
+    time_control: str  # e.g. "180+2"
+    end_time: int  # unix seconds
+    rated: bool
+    opening: str | None = None
+    result: str  # "1-0", "0-1", "1/2-1/2"
+
+    def color_of(self, username: str) -> Color:
+        u = username.lower()
+        if self.white.username.lower() == u:
+            return Color.WHITE
+        if self.black.username.lower() == u:
+            return Color.BLACK
+        raise ValueError(f"{username} did not play in game {self.id}")
+
+
+class Classification(StrEnum):
+    BLUNDER = "blunder"
+    MISTAKE = "mistake"
+    INACCURACY = "inaccuracy"
+    ONLY_MOVE = "only_move"
+    GOOD = "good"  # not a key moment by itself
+
+    @property
+    def is_bad(self) -> bool:
+        return self in (Classification.BLUNDER, Classification.MISTAKE, Classification.INACCURACY)
+
+
+class EngineLine(BaseModel):
+    """One candidate move with the engine's continuation, scored for the Reviewed player."""
+
+    move_san: str
+    move_uci: str
+    win_pct: float  # Reviewed player's win probability after this move, 0-100
+    score_cp: int | None  # centipawns for the Reviewed player; None when a mate is found
+    mate_in: int | None  # positive: Reviewed player mates; negative: gets mated
+    pv_san: list[str]  # the move itself followed by the engine's continuation
+
+
+class KeyMoment(BaseModel):
+    ply: int  # 0-based index of the move in the game
+    move_number: int  # chess move number as printed, e.g. 23 for "23. Nf3" or "23... Nf6"
+    color: Color
+    fen_before: str
+    played: EngineLine
+    best_lines: list[EngineLine]  # engine's top moves, best first (up to 3)
+    win_before: float
+    win_after: float
+    win_loss: float  # win_before - win_after, in percentage points
+    only_move_gap: float | None  # best minus second-best win %, when 2+ lines exist
+    classification: Classification
+    clock_seconds: float | None  # Reviewed player's clock after the move, if recorded
+
+
+class GameAnalysis(BaseModel):
+    """Output of the Analyze stage for one game and one Reviewed player."""
+
+    game_id: str
+    username: str
+    color: Color
+    settings_key: str
+    key_moments: list[KeyMoment]
+
+
+class PieceNote(BaseModel):
+    square: str
+    piece: str  # e.g. "knight"
+    attackers: list[str]  # e.g. ["bishop on b7"]
+
+
+class LineFacts(BaseModel):
+    """Facts computed in code about one candidate move."""
+
+    move_san: str
+    is_check: bool
+    is_capture: bool
+    captured: str | None
+    is_mate: bool
+    threatens: list[
+        str
+    ]  # opponent pieces newly attacked by the moved piece that are loose or worth more
+    reply_san: str | None  # engine's best reply, if the line has one
+    reply_is_capture: bool
+    reply_captured: str | None
+
+
+class FactSheet(BaseModel):
+    """Everything the coach may use for one Key moment. Nothing outside it may be mentioned."""
+
+    # game level
+    game_id: str
+    game_url: str
+    reviewed_player: str
+    opponent: str
+    color: Color
+    player_rating: int | None
+    opponent_rating: int | None
+    time_control: str
+    time_class: str
+    opening: str | None
+    result: str
+    reviewed_player_outcome: str  # "won", "lost", "drew"
+
+    # moment level
+    moment: KeyMoment
+    material_before: int  # Reviewed player minus opponent, in pawns
+    material_after_line: int  # after the played move and the engine's best reply
+    pieces_in_danger: list[
+        PieceNote
+    ]  # after the played move: attacked and undefended, or attacked by a cheaper piece
+    played_facts: LineFacts
+    best_facts: list[LineFacts]
+    allowed_moves: list[str]  # every SAN move appearing in this sheet's lines
