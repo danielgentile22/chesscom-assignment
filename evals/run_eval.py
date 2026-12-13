@@ -34,7 +34,7 @@ from coach.explain import (
 from coach.facts import build_fact_sheets
 from coach.fetch import recent_games
 from coach.models import FactSheet, Game, IssueKind, MomentExplanation
-from coach.verify import normalize, verify_explanation
+from coach.verify import follows_a_line, normalize, verify_explanation
 
 HERE = Path(__file__).parent
 GAMES = HERE / "games.json"
@@ -57,27 +57,31 @@ async def select() -> None:
     print(f"saved {len(chosen)} games to {GAMES}")
 
 
-def game_moves(game: Game) -> set[str]:
-    """Every move actually played in the game, normalized."""
+def game_moves(game: Game) -> list[str]:
+    """The moves actually played in the game, in order, normalized."""
     pgn = chess.pgn.read_game(io.StringIO(game.pgn))
-    board, moves = pgn.board(), set()
+    board, moves = pgn.board(), []
     for move in pgn.mainline_moves():
-        moves.add(normalize(board.san(move)))
+        moves.append(normalize(board.san(move)))
         board.push(move)
     return moves
 
 
 def _record(
-    condition, band, sheet: FactSheet, e: MomentExplanation | None, played: set[str], attempts=1
+    condition, band, sheet: FactSheet, e: MomentExplanation | None, played: list[str], attempts=1
 ):
-    """Score one explanation. A flagged move that was actually played in the game counts as
-    quoting the game, not as invented: the ungrounded prompt has the whole move list. (Whether
-    it's quoted at the right moment isn't checked, which favours the baseline.)"""
+    """Score one explanation. A flagged move that was actually played in the game, or a run of
+    moves that follows the game in order, counts as quoting the game, not as invented: the
+    ungrounded prompt has the whole move list. (Whether it's quoted at the right moment isn't
+    checked, which favours the baseline.)"""
     v = verify_explanation(e, sheet) if e else None
-    move_issues = [i for i in v.issues if i.move] if v else []
+    issues = v.issues if v else []
+    move_issues = [i for i in issues if i.kind in (IssueKind.UNLISTED_MOVE, IssueKind.ILLEGAL_MOVE)]
     invented = [i for i in move_issues if i.move not in played]
-    kinds = Counter(i.kind for i in v.issues if not i.move) if v else Counter()
-    kinds.update(i.kind for i in invented)
+    line_issues = [i for i in issues if i.kind == IssueKind.WRONG_LINE]
+    mixed = [i for i in line_issues if not follows_a_line(i.move.split(), [played])]
+    kinds = Counter(i.kind for i in issues if not i.move)
+    kinds.update(i.kind for i in invented + mixed)
     return {
         "condition": condition,
         "band": band,
@@ -88,15 +92,18 @@ def _record(
         "answered": e is not None,
         "attempts": attempts,
         "moves_mentioned": len(v.moves_checked) if v else 0,
-        "quoted_game_moves": len(move_issues) - len(invented),
+        "quoted_game_moves": len(move_issues) - len(invented) + len(line_issues) - len(mixed),
         "invented_moves": [i.move for i in invented],
+        "mixed_runs": [i.move for i in mixed],
         "unlisted": kinds[IssueKind.UNLISTED_MOVE],
         "illegal": kinds[IssueKind.ILLEGAL_MOVE],
         "wrong_verdict": kinds[IssueKind.WRONG_VERDICT],
         "wrong_standing": kinds[IssueKind.WRONG_STANDING],
+        "wrong_line": kinds[IssueKind.WRONG_LINE],
         "passed": bool(v and v.ok),
         "passed_allowing_game_moves": bool(v)
         and not invented
+        and not mixed
         and not (kinds[IssueKind.WRONG_VERDICT] or kinds[IssueKind.WRONG_STANDING]),
         "issues": [i.model_dump() for i in v.issues] if v else [],
         "explanation": e.model_dump() if e else None,
@@ -182,6 +189,9 @@ def render_report(records: list[dict], model: str) -> str:
         "Invented, illegal in every position of the moment": lambda rs: str(
             sum(r["illegal"] for r in rs)
         ),
+        "Runs of moves spliced from different lines": lambda rs: str(
+            sum(r["wrong_line"] for r in rs)
+        ),
         "Explanations with an invented move": lambda rs: _pct(
             sum(bool(r["unlisted"] or r["illegal"]) for r in rs), len(rs)
         ),
@@ -236,7 +246,9 @@ def render_hand_check(records: list[dict], n: int = 5) -> str:
                     f"{e['why_it_matters']}\n>\n> Lesson: {e['lesson']}\n"
                 )
             for i in r["issues"]:
-                quoted = i["move"] and i["move"] not in r["invented_moves"]
+                flagged = r["invented_moves"] + r["mixed_runs"]
+                quoted = i["move"] and i["kind"] in ("unlisted_move", "illegal_move", "wrong_line")
+                quoted = quoted and i["move"] not in flagged
                 note = " (played in the game, not counted as invented)" if quoted else ""
                 out.append(f"- {i['kind']}: {i['detail']}{note}")
             out.append("")

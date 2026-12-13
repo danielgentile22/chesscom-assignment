@@ -44,12 +44,13 @@ Chess.com API ──► Fetch ──► Analyze (Stockfish) ──► Fact sheet
 3. **Fact sheets** ([coach/facts.py](coach/facts.py)) turn each moment into facts computed
    in code: win chances before and after, the classification, material balance, pieces
    left in danger, and for each candidate move whether it checks, captures or threatens
-   something, and what the best reply does.
+   something. Those facts are computed for every move of every engine line, with pieces
+   named by colour, so the coach doesn't have to read tactics off the board.
 4. **Explain** ([coach/explain.py](coach/explain.py)) makes one Claude call per Key moment,
    run concurrently, with structured JSON output.
 5. **Verify** ([coach/verify.py](coach/verify.py)) is plain code. Every move an explanation
-   mentions must be in its Fact sheet, and its verdict and "who stands better" must match
-   the engine. A failure gets one retry carrying the verifier's exact complaint; a second
+   mentions must be in its Fact sheet, a run of moves quoted together must follow one
+   engine line in order, and its verdict and "who stands better" must match the engine. A failure gets one retry carrying the verifier's exact complaint; a second
    failure is shown marked **Unverified**.
 6. **Summarize** writes a two-sentence recap and one or two Study suggestions from the
    verified explanations only, and may name no moves.
@@ -64,11 +65,13 @@ records why the work is split into narrow calls with a closed list of allowed mo
   a bad answer can be traced to one input and fixed there, and the three calls run in
   parallel.
 - **Facts, not a board.** Models read board diagrams and FEN poorly, so the Fact sheet
-  states what code can work out: "best reply `exf5` captures a pawn", "the next best move
-  would have left a 50% win chance". The FEN is included only for reference.
-- **A closed list of moves.** The Fact sheet ends with every move the coach may mention.
-  Moves must be written in backticks so the verifier can find them, and squares must not
-  be, so they aren't mistaken for pawn moves.
+  states what code can work out, for every move of every line: "`20. Ne6`: attacks
+  Black's queen on d8", "the next best move would have left a 50% win chance". The FEN is
+  included only for reference.
+- **A closed list of moves, kept per line.** The Fact sheet ends with every move the coach
+  may mention, and a run of moves must follow one engine line in order, so a move can't be
+  borrowed from another line. Moves must be written in backticks so the verifier can find
+  them, and squares must not be, so they aren't mistaken for pawn moves.
 - **The verdict is given, not asked for.** The model must echo the engine's classification
   and standing; the verifier rejects any disagreement. This stops "great move!" on a
   blunder.
@@ -84,23 +87,27 @@ records why the work is split into narrow calls with a closed list of allowed mo
 
 Grounded explanations (the Fact sheet in the prompt) against an ungrounded baseline (the
 move list only), on 27 Key moments from 9 games by players rated about 1100, 1550 and 2200.
-Both are scored by the same verifier.
+Both are scored by the same verifier; the evaluation was run twice.
 
-| | Grounded | Ungrounded |
+| | Grounded | Ungrounded (run 1 / run 2) |
 |---|---|---|
-| Explanations with an invented move | 0/27 | 10/27 (37%) |
-| Invented moves: legal but never graded / illegal | 0 / 0 | 10 / 3 |
-| Verdict contradicts the engine | 0/27 | 12/27 (44%) |
-| Passed every check | 27/27 | 5/27 (19%) |
+| Explanations with an invented move | 0/27 both runs | 10/27 / 2/27 |
+| Invented moves: legal but never graded / illegal | 0 / 0 | 10 / 3, then 2 / 0 |
+| Verdict contradicts the engine | 0/27 | 12/27 / 9/27 |
+| Who-stands-better contradicts the engine | 0/27 | 9/27 / 8/27 |
 
-Moves the baseline quoted from the actual game don't count as invented. Method, a hand check
-of five moments and caveats are in [evals/README.md](evals/README.md).
+The grounded coach mentioned about three times as many moves and never invented one. The
+baseline's invented-move rate is noisy between runs; its disagreement with the engine is
+not. Moves the baseline quoted from the actual game don't count as invented. Method, a
+hand check of five moments and caveats are in [evals/README.md](evals/README.md).
 
 ## Limitations
 
-- **Prose claims aren't checked.** The verifier checks moves, the verdict and the standing.
-  A sentence such as "this weakens the dark squares" is unscored. The hand check in the
-  evaluation is the only evidence for those.
+- **Prose claims aren't checked automatically.** The verifier checks moves, runs of moves,
+  the verdict and the standing. Every move in every engine line comes with computed facts
+  (checks, captures, threats), so a claim like "`Nf2+` forks your king and queen" can be
+  traced to the Fact sheet, but nothing enforces that. A sentence such as "this weakens the
+  dark squares" has no fact behind it at all.
 - **Only three moments are coached.** A game with more decisive mistakes gets coaching on
   the three largest; the rest are labelled in the move list but not explained.
 - **The first pass can miss things.** Moments are chosen from a shallow search; a tactic
@@ -119,13 +126,14 @@ of five moments and caveats are in [evals/README.md](evals/README.md).
 1. **Follow-up questions** about a Key moment, answered from the same Fact sheet and
    checked by the same verifier.
 2. **Ask the model to cite its facts.** Each claim would point to the Fact sheet line it
-   rests on, so prose could be checked too.
+   rests on. The per-move facts already exist, so prose could then be checked too.
 3. **Rating-aware moments with Maia.** Maia predicts how likely a player at a given rating
    is to find a move. That would separate a hard Only move from an obvious one, and a
    natural-looking blunder from a careless one.
 4. **Patterns across games:** the same Lesson showing up in several of the last 20 games
    is the best study advice.
-5. **A larger evaluation** with repeated runs and a second human rater for the prose.
+5. **A larger evaluation:** more games, more runs per moment (the baseline varies a lot
+   between runs) and a second human rater for the prose.
 
 ## Using the board
 
