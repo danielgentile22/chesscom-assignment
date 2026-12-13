@@ -10,6 +10,7 @@ Time spent on the take-home, split by part of the project. Times are wall-clock,
 | 2026-12-13 | 09:13 | 09:19 | 6 | Core build | Explain and verify stages, pipeline, command line, first live review (35 tests passing) |
 | 2026-12-13 | 09:23 | 09:31 | 8 | Frontend | FastAPI review jobs, game picker, interactive board, example review, browser checks and setup docs (42 tests passing) |
 | 2026-12-13 | 09:44 | 09:45 | 1 | Planning | UI requirements round 1, checked two game records and documented full replay cases |
+| 2026-12-13 | 10:04 | 10:19 | 15 | Frontend | Browser Stockfish, full replay, coaching positions, annotations, variations, desktop layout prototypes and verification (48 tests passing) |
 
 ## Totals by part
 
@@ -19,9 +20,9 @@ Time spent on the take-home, split by part of the project. Times are wall-clock,
 | Planning | 50 |
 | Core build | 14 |
 | Prompt and context engineering | |
-| Frontend | 8 |
+| Frontend | 23 |
 | Testing and evaluation | |
 | Write-up | |
-| **Total** | 77 |
+| **Total** | 92 |
 
 The AI agent transcript is exported from the coding session at the end and committed under `transcripts/`.

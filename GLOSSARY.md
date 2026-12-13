@@ -22,6 +22,9 @@ The starting position and every move both sides actually played in a **Recent ga
 **Engine line**:
 A possible continuation calculated by the chess engine. Even when it starts with the move played, later moves can differ from the **Game replay**.
 
+**Variation**:
+A hypothetical sequence of legal moves explored from a position in the **Game replay** or an **Engine line**. It leaves the original game unchanged.
+
 ### The review
 
 **Game review**:
@@ -33,11 +36,20 @@ The chess engine's judgment of how good a position is for one side, and which mo
 _Avoid_: Eval score, rating (a rating belongs to a player)
 
 **Key moment**:
-A move by the **Reviewed player** that mattered most to the game's outcome, good or bad. A **Game review** has up to three of them and includes a strong move when the game has one.
+A decision by the **Reviewed player** selected for coaching. A **Game review** has up to three, including instructive decisions in games with no major mistakes.
 _Avoid_: Mistake (a key moment can be a strong move), highlight
 
 **Move classification**:
-The label a move earns from how much it changed the **Engine evaluation**: **Inaccuracy**, **Mistake** or **Blunder** for bad moves, **Only move** for a strong one.
+The label a move earns from the **Engine evaluation** and the alternatives available in that position.
+
+**Brilliant**:
+A sound, non-forced material sacrifice confirmed by deeper analysis. Its symbol is !!.
+
+**Best**:
+The engine's first choice when a more specific positive **Move classification** does not apply.
+
+**Good**:
+A playable alternative that costs less than an **Inaccuracy**.
 
 **Inaccuracy**:
 A move that gave away a small part of the **Reviewed player**'s chances.

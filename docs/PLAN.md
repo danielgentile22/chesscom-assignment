@@ -11,11 +11,11 @@ Enter a Chess.com username and pick one of the last 20 games. The **Game review*
 | Stage | Module | Does |
 |-------|--------|------|
 | 1. Fetch | `coach/fetch.py` | Chess.com archives → last 20 finished standard-chess games (PGN, players, ratings, time control, opening, result) |
-| 2. Analyze | `coach/analyze.py` | Stockfish, two passes. Pass 1: every move at depth 12, best move only, to find candidates. Pass 2: about 10 candidates at depth 18 with the top 3 moves. Classify and pick 3 **Key moments** |
+| 2. Analyze | `coach/analyze.py` | Browser Stockfish scores all positions at depth 12 with two choices, then checks only the selected Key moments at depth 18 with three choices |
 | 3. Facts | `coach/facts.py` | Build one **Fact sheet** per moment |
 | 4. Explain | `coach/explain.py` | One model call per moment (run concurrently), JSON out; then one Summarize call over verified explanations |
 | 5. Verify | `coach/verify.py` | Code only: moves legal and in the fact sheet, verdict matches engine; one retry with feedback, else mark unverified |
-| 6. UI | `coach/app.py`, `coach/static/` | FastAPI; `POST` starts a job, page polls `GET /jobs/{id}`; plain HTML/JS with cm-chessboard, one board with selectable Key moments, arrows and playable lines for played and best moves |
+| 6. UI | `coach/app.py`, `coach/static/` | Desktop loading screen, browser engine, FastAPI coaching job, complete Game replay, annotations, graph and interactive variations |
 | 7. Evaluate | `evals/` | Grounded vs ungrounded on the same moments, about 8 games from 2–3 players at different ratings; count invented moves, illegal moves, contradictions; hand-check about 5 |
 
 Stages pass typed models: `Game`, `KeyMoment`, `FactSheet`, `Explanation`, `VerifiedReview`.
@@ -24,8 +24,8 @@ Stages pass typed models: `Game`, `KeyMoment`, `FactSheet`, `Explanation`, `Veri
 
 - **Classification:** drop in win probability (Lichess formula). Inaccuracy ≥10, mistake ≥20, blunder ≥30 percentage points.
 - **Only move:** player chose the engine's best move, the second-best loses ≥20 points, and the position is undecided (player's win probability 10–90% before the move).
-- **Key moments:** **Reviewed player**'s moves only, ranked by size, exactly 3 (fewer if the game lacks them), at least one strong move when one exists, opening and decided positions skipped.
-- **Engine:** 4 threads; each search stops at its depth or a time cap (0.5 s in pass 1, 4 s in pass 2), whichever comes first, because one sharp position took 33 s to reach depth 18. Results cached per game on disk.
+- **Key moments:** Rank the Reviewed player's swings, reserving a strong find when available. Fill remaining slots with instructive choices ranked by the gap between alternatives, preferring separated positions. Skip the first five moves unless the game has no later decisions. Keep at most three positions.
+- **Engine:** A single browser worker uses 0.5 s and 4 s search caps respectively. The native CLI uses up to four threads with the same caps. See ADR 0004.
 - **Model:** Claude Opus 5.5 (`claude-opus-5-5`), name set in `.env`. Responses cached on disk by fact-sheet content and prompt version.
 
 ## Fact sheet contents
@@ -34,7 +34,7 @@ Per moment: move number, clock time left, FEN, the move played and the engine's 
 
 ## Running
 
-`uv run` for development, Stockfish installed separately; a Dockerfile with Stockfish built in, for a single command.
+`uv run uvicorn coach.app:app` for desktop review. Only the CLI requires a separate Stockfish installation.
 
 ## Testing
 
@@ -42,9 +42,9 @@ pytest on fixed sample games for classification, **Only move** detection, moment
 
 ### Game replay acceptance cases
 
-These checks describe the requested UI revision. The current page only shows **Key moments**.
+Both games were checked end to end in desktop Chrome.
 
-- With zero **Key moments**, [the 53-move win](https://www.chess.com/game/live/189523117420) must still show the starting position and all 106 moves by the two sides through 53...a1=Q+.
+- The original analysis found no Key moments. With three teaching positions now selected, [the 53-move win](https://www.chess.com/game/live/189523117420) must still show the starting position and all 106 moves by the two sides through 53...a1=Q+.
 - With three **Key moments**, [the 22-move loss](https://www.chess.com/game/live/189359775774) must follow 13...Qc7 14.e5 with the actual 14...Nxe5 and continue through 22.Qxg7#. The engine's 14...Nxd4 belongs only to an **Engine line**.
 
 ## Build order (about 4 hours)
