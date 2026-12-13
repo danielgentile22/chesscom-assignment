@@ -30,7 +30,7 @@ from coach.models import (
 )
 from coach.verify import expected_standing, feedback, mentioned_moves, verify_explanation
 
-PROMPT_VERSION = "v1"
+PROMPT_VERSION = "v2"
 DEFAULT_MODEL = "claude-opus-5-5"
 EFFORT = "medium"
 MAX_TOKENS = 16000
@@ -42,7 +42,9 @@ _VERDICT_MEANING = {
     Classification.MISTAKE: "a mistake: it gave away a clear part of your chances",
     Classification.INACCURACY: "an inaccuracy: it gave away a small part of your chances",
     Classification.ONLY_MOVE: "an only move: the single move that held the position",
-    Classification.GOOD: "a good move",
+    Classification.GOOD: "a playable move, below the threshold for an inaccuracy",
+    Classification.BEST: "the engine's first choice",
+    Classification.BRILLIANT: "a sound material sacrifice confirmed by the engine",
 }
 
 EXPLAIN_SYSTEM = """\
@@ -58,7 +60,9 @@ only from it. If the fact sheet doesn't support a claim, leave the claim out.
 the standing it gives.
 4. Explain why, using the engine lines: what the opponent's best reply does after the move \
 played, and what the engine's choice achieves instead. For an only move, explain what the \
-alternatives would have allowed.
+alternatives would have allowed. When the player found the best move, explain what \
+it achieves and use a lower-ranked line for comparison. Never invent an error. \
+Engine continuations are hypothetical. Do not imply they were played in the game.
 5. Speak to the player as "you". Match the depth to their rating: below 1200, name the basic \
 idea (a loose piece, a missed capture); above 2000, talk in concrete lines and plans.
 6. Be brief. headline: under 10 words. what_happened: 1-2 sentences. why_it_matters: 2-3 \

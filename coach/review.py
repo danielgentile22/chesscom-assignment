@@ -9,7 +9,7 @@ from coach.analyze import analyze_game
 from coach.explain import PROMPT_VERSION, CoachModel, explain_all, summarize
 from coach.facts import build_fact_sheets
 from coach.fetch import find_game
-from coach.models import Game, VerifiedReview
+from coach.models import Game, GameAnalysis, VerifiedReview
 
 # (stage, fraction of that stage done)
 Progress = Callable[[str, float], None]
@@ -20,14 +20,16 @@ async def review_game(
     username: str,
     coach: CoachModel | None = None,
     progress: Progress | None = None,
+    analysis: GameAnalysis | None = None,
 ) -> VerifiedReview:
     report = progress or (lambda _stage, _f: None)
     coach = coach or CoachModel()
 
-    report("analyzing", 0.0)
-    analysis = await asyncio.to_thread(
-        analyze_game, game, username, progress=lambda f: report("analyzing", f)
-    )
+    if analysis is None:
+        report("analyzing", 0.0)
+        analysis = await asyncio.to_thread(
+            analyze_game, game, username, progress=lambda f: report("analyzing", f)
+        )
     sheets = build_fact_sheets(game, analysis)
 
     report("explaining", 0.0)
@@ -38,6 +40,7 @@ async def review_game(
 
     return VerifiedReview(
         game=game,
+        analysis=analysis,
         username=username,
         color=analysis.color,
         moments=moments,

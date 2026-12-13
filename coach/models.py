@@ -47,7 +47,9 @@ class Classification(StrEnum):
     MISTAKE = "mistake"
     INACCURACY = "inaccuracy"
     ONLY_MOVE = "only_move"
-    GOOD = "good"  # not a key moment by itself
+    GOOD = "good"
+    BEST = "best"
+    BRILLIANT = "brilliant"
 
     @property
     def is_bad(self) -> bool:
@@ -80,6 +82,22 @@ class KeyMoment(BaseModel):
     clock_seconds: float | None  # Reviewed player's clock after the move, if recorded
 
 
+class ReplayMove(BaseModel):
+    """One actual move. Evaluation is White's, from the shallow pass."""
+
+    number: int
+    color: Color
+    san: str
+    uci: str
+    fen: str
+    clock: float | None
+    cp: int | None
+    mate: int | None
+    best: str
+    best_uci: str
+    classification: Classification
+
+
 class GameAnalysis(BaseModel):
     """Output of the Analyze stage for one game and one Reviewed player."""
 
@@ -88,6 +106,10 @@ class GameAnalysis(BaseModel):
     color: Color
     settings_key: str
     key_moments: list[KeyMoment]
+    replay: list[ReplayMove]
+    start_fen: str
+    start_cp: int | None
+    start_mate: int | None
 
 
 class PieceNote(BaseModel):
@@ -216,3 +238,4 @@ class VerifiedReview(BaseModel):
     summary: GameSummary | None
     model: str
     prompt_version: str
+    analysis: GameAnalysis | None = None

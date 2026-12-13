@@ -1,6 +1,15 @@
+import chess
 import pytest
 
-from coach.analyze import Settings, analyze_game, classify, select_key_moments, win_pct_from_cp
+from coach.analyze import (
+    SearchLine,
+    Settings,
+    _sacrifice,
+    analyze_game,
+    classify,
+    select_key_moments,
+    win_pct_from_cp,
+)
 from coach.models import Classification, Color, EngineLine, KeyMoment
 
 from .conftest import needs_engine
@@ -39,11 +48,11 @@ def test_loss_thresholds(loss, expected):
 def test_only_move_rules():
     only = dict(played_is_best=True, only_move_gap=25.0)
     assert _classify(**only) == Classification.ONLY_MOVE
-    assert _classify(**{**only, "only_move_gap": 15.0}) == Classification.GOOD
+    assert _classify(**{**only, "only_move_gap": 15.0}) == Classification.BEST
     assert _classify(**{**only, "played_is_best": False}) == Classification.GOOD
     # decided positions and forced moves don't count
-    assert _classify(**only, win_before=95.0) == Classification.GOOD
-    assert _classify(**only, legal_moves=1) == Classification.GOOD
+    assert _classify(**only, win_before=95.0) == Classification.BEST
+    assert _classify(**only, legal_moves=1) == Classification.BEST
 
 
 def _moment(ply, cls, loss=0.0, gap=None):
@@ -91,4 +100,33 @@ def test_trap_game_finds_whites_blunder(trap_game, tmp_path, monkeypatch):
     assert analysis.color == Color.WHITE
     assert all(m.color == Color.WHITE for m in analysis.key_moments)
     assert any(m.classification == Classification.BLUNDER for m in analysis.key_moments)
+    assert len(analysis.replay) == 14
+    assert analysis.replay[-1].san == "Nf3#"
+    assert analysis.replay[-1].mate == 0
+    assert all(m.best and (m.cp is not None or m.mate is not None) for m in analysis.replay)
     assert list(tmp_path.rglob("*.json")), "analysis should be cached"
+
+
+def test_positive_game_gets_teaching_positions():
+    choices = []
+    for i in range(8):
+        m = _moment(i * 2, Classification.BEST, gap=i)
+        m.best_lines.append(m.played.model_copy(update={"move_san": "d4"}))
+        choices.append(m)
+    selected = select_key_moments(choices)
+    assert [m.ply for m in selected] == [6, 10, 14]
+    assert all(m.classification == Classification.BEST for m in selected)
+
+
+def test_sacrifice_needs_material_loss_and_a_sound_position():
+    board = chess.Board("r2qr1k1/b4pp1/2p1b1np/1p1npN2/p2P4/2P1BN1P/PPBQ1PP1/R3R1K1 w - - 0 19")
+    line = SearchLine(score=100, mate=False, pv=["f5g7", "g8g7", "e3h6"]).line(board)
+    assert _sacrifice(board, line)
+    assert not _sacrifice(board, line.model_copy(update={"win_pct": 12}))
+    assert not _sacrifice(board, line.model_copy(update={"pv_san": ["Ng3", "Nxe3", "Rxe3"]}))
+
+
+def test_browser_search_has_to_be_legal():
+    with pytest.raises(ValueError):
+        SearchLine(score=25, mate=False, pv=["e2e4", "e2e3"]).line(chess.Board())
+    assert SearchLine(score=80, mate=False, pv=["e7e5"]).white_score(chess.BLACK) == (-80, None)
