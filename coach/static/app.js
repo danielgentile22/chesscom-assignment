@@ -1,6 +1,6 @@
 import { analyze } from "./engine.js";
 import { openReview } from "./replay.js";
-import { byId, button, element, titleCase, createBoard, markPosition, variations } from "./ui.js";
+import { byId, button, element, titleCase, createBoard, markPosition, request, variations } from "./ui.js";
 const username = byId("username");
 
 function show(id) {
@@ -12,19 +12,6 @@ function show(id) {
   window.scrollTo(0, 0);
 }
 
-async function request(url, options) {
-  let response;
-  try {
-    response = await fetch(url, options);
-  } catch {
-    throw new Error("Can’t reach the local app. Check that it’s running and try again.");
-  }
-  const data = await response.json().catch(() => null);
-  if (!response.ok || !data) {
-    throw new Error(typeof data?.detail === "string" ? data.detail : "Couldn’t load the data. Try again.");
-  }
-  return data;
-}
 
 function timeControl(game) {
   const control = game.time_control;
@@ -118,7 +105,7 @@ async function startReview(game) {
       const job = await request("/jobs/" + id);
       if (job.error) throw new Error(job.error);
       if (job.review) {
-        present(game, job.review);
+        present(game, job.review, false, id);
         return;
       }
       if (job.stage === "summarizing") {
@@ -134,13 +121,13 @@ async function startReview(game) {
   }
 }
 
-function present(game, review, example = false) {
+function present(game, review, example = false, jobId = null) {
   const { result, date } = match(game);
   byId("review").querySelector("h1").textContent = example ? "Example review" : "Game review";
   byId("details").textContent = [result, timeControl(game), date, game.opening].filter(Boolean).join(" · ");
   byId("back").textContent = example ? "Find your games" : "Recent games";
   show("review");
-  const close = openReview(game, review);
+  const close = openReview(game, review, jobId);
   byId("back").onclick = () => {
     close();
     show(example ? "home" : "games");

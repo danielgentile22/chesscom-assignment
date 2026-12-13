@@ -55,6 +55,10 @@ Both games were checked end to end in desktop Chrome.
 4. Tests and evaluation: 0:30
 5. Write-up: 0:30
 
+## Tried moves
+
+At a Key moment the player can play a different move and ask the coach about it. The browser searches the Key moment position restricted to that move at the deep pass's depth and time cap; the server grades it with the same `_moment` classification against the moment's deep lines and explains it with the same Explain prompt and verifier. Single moves only.
+
 ## After the core works
 
 1. Follow-up questions in chat about a reviewed game.

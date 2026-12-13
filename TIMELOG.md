@@ -15,6 +15,7 @@ Time spent on the take-home, split by part of the project. Times are wall-clock,
 | 2026-12-13 | 10:30 | 10:38 | 8 | Testing and evaluation | Grounded vs ungrounded evaluation on 27 Key moments, fairness fixes to scoring, hand check of five, write-up (51 tests passing) |
 | 2026-12-13 | 10:49 | 10:51 | 2 | Write-up | README: system design, context and prompting strategy, limitations, next steps, time spent, AI usage |
 | 2026-12-13 | 10:51 | 10:56 | 5 | Prompt and context engineering | Per-move facts for every engine line, per-line allowed moves and run check, evaluation rerun with variance write-up (57 tests passing) |
+| 2026-12-13 | 11:06 | 11:10 | 4 | Core build | Explain this move: Tried move grading, Fact sheet and endpoint, board button, end-to-end check in Chrome (64 tests passing) |
 
 ## Totals by part
 
@@ -22,11 +23,11 @@ Time spent on the take-home, split by part of the project. Times are wall-clock,
 |------|---------|
 | Setup | 5 |
 | Planning | 50 |
-| Core build | 14 |
+| Core build | 18 |
 | Prompt and context engineering | 5 |
 | Frontend | 24 |
 | Testing and evaluation | 8 |
 | Write-up | 2 |
-| **Total** | 108 |
+| **Total** | 112 |
 
 The AI agent transcript is exported from the coding session at the end and committed under `transcripts/`.

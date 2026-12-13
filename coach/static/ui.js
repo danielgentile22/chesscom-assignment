@@ -3,6 +3,20 @@ import { Chessboard, COLOR, Arrows } from "./vendor/board.min.js";
 export const byId = id => document.getElementById(id);
 export const titleCase = value => value.charAt(0).toUpperCase() + value.slice(1).replaceAll("_", " ");
 
+export async function request(url, options) {
+  let response;
+  try {
+    response = await fetch(url, options);
+  } catch {
+    throw new Error("Can’t reach the local app. Check that it’s running and try again.");
+  }
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data) {
+    throw new Error(typeof data?.detail === "string" ? data.detail : "Couldn’t load the data. Try again.");
+  }
+  return data;
+}
+
 export function element(tag, text, className) {
   const node = document.createElement(tag);
   if (text) node.textContent = text;

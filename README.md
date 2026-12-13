@@ -52,7 +52,11 @@ Chess.com API ──► Fetch ──► Analyze (Stockfish) ──► Fact sheet
    mentions must be in its Fact sheet, a run of moves quoted together must follow one
    engine line in order, and its verdict and "who stands better" must match the engine. A failure gets one retry carrying the verifier's exact complaint; a second
    failure is shown marked **Unverified**.
-6. **Summarize** writes a two-sentence recap and one or two Study suggestions from the
+6. **Tried moves** reuse steps 2 to 5: when the player plays a different move at a Key moment
+   ([coach/tries.py](coach/tries.py)), the browser runs the deep search restricted to that
+   move, the server grades it with the same classification code, and its Fact sheet makes the
+   tried move the subject with the game move as a comparison line.
+7. **Summarize** writes a two-sentence recap and one or two Study suggestions from the
    verified explanations only, and may name no moves.
 
 The guiding rule is [ADR 0001](docs/adr/0001-engine-judges-model-explains.md): the engine
@@ -118,7 +122,10 @@ hand check of five moments and caveats are in [evals/README.md](evals/README.md)
   version would need server-side analysis.
 - **Bare pawn pushes** written without backticks ("e4") can't be told apart from squares in
   prose, so they're only checked when backticked, which the prompt requires.
-- **No follow-up questions** yet: the coach explains, but you can't ask it why.
+- **Tried moves are one move deep.** The coach explains a single move played at a Key
+  moment. A longer variation would include opponent moves the player chose, so its score
+  wouldn't grade the player's move fairly.
+- **No free-form follow-up questions** yet: you can ask about a move, not ask why.
 - **Local, single user:** one coaching job at a time, desktop layout only.
 
 ## What I'd do next
@@ -147,6 +154,11 @@ hand check of five moments and caveats are in [evals/README.md](evals/README.md)
 - Select a move in an Engine line or move a piece to explore a variation.
   Stockfish scores it in the browser. **Return to game** or Escape restores
   the original replay. Variations have no model calls and disappear on exit.
+- **Explain this move:** at a Key moment, choose **Compare moves**, play a different move on
+  the board and select **Explain this move**. Stockfish grades it in the browser exactly as
+  the deep pass grades a game move, and the coach explains it with the same prompt and the
+  same verifier, compared against the move you played in the game. Needs a live review
+  with an API key; one model call per new move, cached after that.
 - **Summary** contains the game summary and Study suggestions. The links
   return to the corresponding Key moments.
 
@@ -203,18 +215,18 @@ rules library and piece licenses. Font licenses ship in
 
 ## Time spent
 
-About 108 minutes of logged work, against the brief's suggested 4 hours. The per-session log is in [TIMELOG.md](TIMELOG.md).
+About 112 minutes of logged work, against the brief's suggested 4 hours. The per-session log is in [TIMELOG.md](TIMELOG.md).
 
 | Part | Minutes |
 |------|---------|
 | Setup | 5 |
 | Planning | 50 |
-| Core build | 14 |
+| Core build | 18 |
 | Prompt and context engineering | 5 |
 | Frontend | 24 |
 | Testing and evaluation | 8 |
 | Write-up | 2 |
-| **Total** | 108 |
+| **Total** | 112 |
 
 ## AI usage
 

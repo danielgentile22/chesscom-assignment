@@ -318,3 +318,7 @@ dialog button { padding: .6rem; margin: .5rem; background: var(--chip); }
   box-shadow: 0 1px 3px #17181588;
   border: 1px solid #27262355;
 }
+
+/* Tried move: the coach's answer about a move played on the board at a Key moment */
+.tried { display: flex; flex-direction: column; gap: .6rem; margin-top: .4rem; }
+.tried .primary { height: 40px; align-self: flex-start; padding-inline: 1rem; }

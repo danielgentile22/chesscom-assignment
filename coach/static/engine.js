@@ -125,3 +125,17 @@ export async function explore(fen, display) {
     if (active === engine) stopExploring();
   }
 }
+
+// Grade one move the way the deep pass grades a game move: a search from the Key moment
+// position restricted to that move, at the deep pass's depth and time limit.
+export async function gradeMove(fen, uci, depth, seconds) {
+  const engine = new Stockfish();
+  try {
+    await engine.init();
+    const [line] = await engine.search(fen, depth, seconds, 1, uci);
+    if (line.pv[0] !== uci) throw new Error("Stockfish searched a different move. Please retry.");
+    return line;
+  } finally {
+    engine.close();
+  }
+}

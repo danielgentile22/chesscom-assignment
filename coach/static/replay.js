@@ -1,6 +1,6 @@
 import { Chess } from "./vendor/chess.min.js";
-import { explore, stopExploring } from "./engine.js";
-import { byId, button, createBoard, element, markPosition, prose, titleCase, variations } from "./ui.js";
+import { explore, gradeMove, stopExploring } from "./engine.js";
+import { byId, button, createBoard, element, markPosition, prose, request, titleCase, variations } from "./ui.js";
 
 const marks = { brilliant: "!!", only_move: "!", best: "★", good: "✓", inaccuracy: "?!", mistake: "?", blunder: "??" };
 const notation = move => move.number + (move.color === "white" ? ". " : "... ") + move.san;
@@ -134,7 +134,7 @@ function explain(article, moment) {
 
 // index counts actual moves played, including both sides. An engine or custom line
 // has its own history and cursor. Neither can edit the game's moves or scores.
-export function openReview(game, review) {
+export function openReview(game, review, jobId = null) {
   const { moves, moments, start } = review;
   const board = createBoard(byId("board"), game.color, start);
   const article = byId("coaching");
@@ -143,6 +143,7 @@ export function openReview(game, review) {
   const at = i => i === 0 ? start : moves[i - 1];
   let index = 0, branch = null, comparing = false, currentFen;
   let closed = false;
+  const tries = new Map();  // Tried move explanations by "moment index:uci", kept while open
   byId("result").textContent = game.result;
   byId("coach-tab").onclick = () => setTab(false);
   byId("summary-tab").onclick = () => setTab(true);
@@ -209,7 +210,10 @@ export function openReview(game, review) {
       sequence.append(move);
     });
     const info = element("p", "Evaluating position…", "live-score");
-    article.append(sequence, info, element("p", "Play a move on the board to continue this variation."));
+    article.append(sequence, info);
+    const coach = triedMove();
+    if (coach) article.append(coach);
+    else article.append(element("p", "Play a move on the board to continue this variation."));
     const pos = new Chess(currentFen);
     const display = (score, best) => {
       showScore({ ...score, fen: currentFen }, game.color);
@@ -230,6 +234,54 @@ export function openReview(game, review) {
       const best = pos.move(line.pv[0]).san;
       display(line.mate ? { mate: score } : { cp: score }, best);
     });
+  }
+
+  // A single move played on the board from a Key moment position can be explained by the coach.
+  function triedMove() {
+    const { title, steps, cursor } = branch;
+    const sameSpot = (a, b) => a.split(" ").slice(0, 4).join(" ") === b.split(" ").slice(0, 4).join(" ");
+    const at = moments.findIndex(m => sameSpot(m.fen, steps[0].fen));
+    if (title !== "Your variation" || steps.length !== 2 || cursor !== 1 || at < 0) return null;
+    const moment = moments[at], uci = steps[1].uci, key = at + ":" + uci;
+    const box = element("section", "", "tried");
+    if (uci === moment.played.uci) {
+      box.append(element("p", "This is the move from the game. Its explanation is on the Key moment."));
+      return box;
+    }
+    if (!jobId || !review.deep) {
+      box.append(element("p", "Explaining your own moves needs a live review with coaching."));
+      return box;
+    }
+    const done = tries.get(key);
+    if (done) {
+      const heading = element("div", "", "verdict");
+      heading.append(badge(done.classification), element("strong", "Your move " + done.move),
+        element("span", titleCase(done.classification)));
+      box.append(heading);
+      explain(box, done);
+      return box;
+    }
+    const status = element("p", "", "live-score");
+    const ask = button("Explain this move", async () => {
+      ask.disabled = true;
+      try {
+        status.textContent = "Checking the move with Stockfish…";
+        const line = await gradeMove(steps[0].fen, uci, review.deep.depth, review.deep.seconds);
+        status.textContent = "Writing and checking the explanation…";
+        const result = await request(`/jobs/${jobId}/tries`, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ moment: at, line }),
+        });
+        tries.set(key, result);
+        // Only redraw if the player is still looking at this move.
+        if (!closed && branch?.steps[1]?.uci === uci && branch.cursor === 1) render();
+      } catch (error) {
+        status.textContent = error.message;
+        ask.disabled = false;
+      }
+    }, "primary");
+    box.append(element("p", `Ask the coach about ${steps[1].san} instead of ${moment.played.moves[0]}.`), ask, status);
+    return box;
   }
 
   function showMove(move, moment) {
@@ -268,6 +320,9 @@ export function openReview(game, review) {
       row.append(element("span", type === "played" ? "After" : "Best", "key " + type));
       line.moves.forEach((san, i) => row.append(button(san, () => followLine(moment, line, i + 1))));
       article.append(row);
+    }
+    if (jobId && review.deep) {
+      article.append(element("p", "Have your own idea? Choose Compare moves, play your move on the board and select Explain this move."));
     }
   }
 
