@@ -4,7 +4,7 @@ Design decisions from the planning session on 2026-12-13. Terms are defined in `
 
 ## Core flow
 
-Enter a Chess.com username, pick one of the last 20 games, and get a **Game review** of its three **Key moments**, each with a **Coaching explanation** and **Lesson**, plus a short summary and **Study suggestions**.
+Enter a Chess.com username and pick one of the last 20 games. The **Game review** must include the complete **Game replay** for both sides, even with zero **Key moments**. Keep the actual moves distinct from hypothetical **Engine lines**. Coaching covers up to three **Key moments**, each with a **Coaching explanation** and **Lesson**, plus a short summary and **Study suggestions** when available.
 
 ## Pipeline
 
@@ -39,6 +39,13 @@ Per moment: move number, clock time left, FEN, the move played and the engine's 
 ## Testing
 
 pytest on fixed sample games for classification, **Only move** detection, moment selection and the verifier; no live Chess.com or model calls. One manual end-to-end run written up in the README.
+
+### Game replay acceptance cases
+
+These checks describe the requested UI revision. The current page only shows **Key moments**.
+
+- With zero **Key moments**, [the 53-move win](https://www.chess.com/game/live/189523117420) must still show the starting position and all 106 moves by the two sides through 53...a1=Q+.
+- With three **Key moments**, [the 22-move loss](https://www.chess.com/game/live/189359775774) must follow 13...Qc7 14.e5 with the actual 14...Nxe5 and continue through 22.Qxg7#. The engine's 14...Nxd4 belongs only to an **Engine line**.
 
 ## Build order (about 4 hours)
 

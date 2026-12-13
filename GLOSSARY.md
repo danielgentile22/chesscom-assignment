@@ -16,10 +16,16 @@ The other side of a reviewed game.
 **Recent game**:
 A finished game of the **Reviewed player**'s, taken from Chess.com's public game archives, that can be picked for a **Game review**.
 
+**Game replay**:
+The starting position and every move both sides actually played in a **Recent game**, in order through the final position.
+
+**Engine line**:
+A possible continuation calculated by the chess engine. Even when it starts with the move played, later moves can differ from the **Game replay**.
+
 ### The review
 
 **Game review**:
-The coach's write-up of one **Recent game**: its **Key moments**, each with a **Coaching explanation**.
+The complete **Game replay** of one **Recent game**, with coaching at any **Key moments** it contains. A game with no **Key moments** still has a full **Game replay**.
 _Avoid_: Analysis (that's the engine's job), report
 
 **Engine evaluation**:
@@ -27,7 +33,7 @@ The chess engine's judgment of how good a position is for one side, and which mo
 _Avoid_: Eval score, rating (a rating belongs to a player)
 
 **Key moment**:
-A move by the **Reviewed player** that mattered most to the game's outcome, good or bad. A **Game review** has three of them, or fewer when the game doesn't offer three, and includes a strong move when the game has one.
+A move by the **Reviewed player** that mattered most to the game's outcome, good or bad. A **Game review** has up to three of them and includes a strong move when the game has one.
 _Avoid_: Mistake (a key moment can be a strong move), highlight
 
 **Move classification**:
