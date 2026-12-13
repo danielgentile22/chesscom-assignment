@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chess coach</title>
+  <link rel="icon" href="/static/knight.svg">
+  <link rel="stylesheet" href="/static/style.css">
+  <script type="module" src="/static/app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap mast">
+      <a class="brand" href="/"><img src="/static/knight.svg" width="34" height="34" alt="">Chess coach</a>
+      <button class="link" popovertarget="about">How it works</button>
+      <div id="about" popover>
+        <h2>How it works</h2>
+        <p>Choose a finished game from a public Chess.com profile. Stockfish compares your moves with the best alternatives and picks up to three Key moments.</p>
+        <p>Claude uses the engine’s findings to explain each position. The app checks the moves, classification and standing. It flags explanations that still fail after a retry.</p>
+        <p>Win chances are estimates. The coach can still misread a tactic. Play through the lines to check its reasoning.</p>
+        <button class="link" popovertarget="about" popovertargetaction="hide">Close</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <noscript>Enable JavaScript to choose a game and view the board.</noscript>
+    <section id="home">
+      <div class="intro">
+        <h1 tabindex="-1">Review your game</h1>
+        <p>Find the moves that changed your chances, see what Stockfish recommends, and take a lesson into your next game.</p>
+        <form id="lookup">
+          <label for="username">Chess.com username</label>
+          <div class="search">
+            <input id="username" required maxlength="64" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="Enter a username">
+            <button class="primary" type="submit">Find games
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+            </button>
+          </div>
+          <div id="lookup-status" role="status"></div>
+        </form>
+        <button id="demo" class="link" hidden>Explore an example review</button>
+      </div>
+      <figure id="preview" hidden>
+        <div id="sample-board" class="board" role="img"></div>
+        <figcaption id="sample-legend"></figcaption>
+      </figure>
+    </section>
+
+    <section id="games" class="narrow" hidden>
+      <button id="change" class="link">Change username</button>
+      <h1 tabindex="-1">Recent games</h1>
+      <p id="prompt"></p>
+      <div id="game-list"></div>
+    </section>
+
+    <section id="working" class="narrow" hidden>
+      <h1 tabindex="-1">Reviewing your game</h1>
+      <p id="match"></p>
+      <progress id="progress" aria-labelledby="stage" max="100"></progress>
+      <p id="stage" role="status"></p>
+      <button id="retry" class="link" hidden>Back to recent games</button>
+    </section>
+
+    <section id="review" hidden>
+      <button id="back" class="link"></button>
+      <h1 tabindex="-1">Game review</h1>
+      <p id="details"></p>
+      <div id="choices" role="group" aria-label="Key moments"></div>
+      <div id="workspace">
+        <div class="position">
+          <div id="board" class="board" role="img"></div>
+          <div id="lines" aria-label="Engine lines"></div>
+        </div>
+        <article id="coaching" aria-live="polite"></article>
+      </div>
+      <section id="summary"></section>
+    </section>
+  </main>
+</body>
+</html>

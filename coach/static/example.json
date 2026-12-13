@@ -1,0 +1,212 @@
+{
+  "game": {
+    "id": "live-189523119746",
+    "url": "https://www.chess.com/game/live/189523119746",
+    "white": {
+      "username": "Tenergy19",
+      "rating": 2908,
+      "result": "resigned"
+    },
+    "black": {
+      "username": "Uncle_Onizuka",
+      "rating": 2985,
+      "result": "win"
+    },
+    "time_class": "blitz",
+    "time_control": "180",
+    "end_time": 1797170264,
+    "rated": true,
+    "opening": "Giuoco Piano Game",
+    "result": "0-1",
+    "color": "white"
+  },
+  "review": {
+    "moments": [
+      {
+        "number": 19,
+        "fen": "r2qr1k1/b4pp1/2p1b1np/1p1npN2/p2P4/2P1BN1P/PPBQ1PP1/R3R1K1 w - - 0 19",
+        "played": {
+          "uci": "f5g3",
+          "moves": [
+            "Ng3",
+            "Nxe3",
+            "Rxe3",
+            "exd4",
+            "cxd4",
+            "Nh4"
+          ],
+          "positions": [
+            "r2qr1k1/b4pp1/2p1b1np/1p1np3/p2P4/2P1BNNP/PPBQ1PP1/R3R1K1",
+            "r2qr1k1/b4pp1/2p1b1np/1p2p3/p2P4/2P1nNNP/PPBQ1PP1/R3R1K1",
+            "r2qr1k1/b4pp1/2p1b1np/1p2p3/p2P4/2P1RNNP/PPBQ1PP1/R5K1",
+            "r2qr1k1/b4pp1/2p1b1np/1p6/p2p4/2P1RNNP/PPBQ1PP1/R5K1",
+            "r2qr1k1/b4pp1/2p1b1np/1p6/p2P4/4RNNP/PPBQ1PP1/R5K1",
+            "r2qr1k1/b4pp1/2p1b2p/1p6/p2P3n/4RNNP/PPBQ1PP1/R5K1"
+          ]
+        },
+        "best": {
+          "uci": "f5g7",
+          "moves": [
+            "Nxg7",
+            "Kxg7",
+            "Bxh6+",
+            "Kg8",
+            "Nxe5",
+            "Qf6"
+          ],
+          "positions": [
+            "r2qr1k1/b4pN1/2p1b1np/1p1np3/p2P4/2P1BN1P/PPBQ1PP1/R3R1K1",
+            "r2qr3/b4pk1/2p1b1np/1p1np3/p2P4/2P1BN1P/PPBQ1PP1/R3R1K1",
+            "r2qr3/b4pk1/2p1b1nB/1p1np3/p2P4/2P2N1P/PPBQ1PP1/R3R1K1",
+            "r2qr1k1/b4p2/2p1b1nB/1p1np3/p2P4/2P2N1P/PPBQ1PP1/R3R1K1",
+            "r2qr1k1/b4p2/2p1b1nB/1p1nN3/p2P4/2P4P/PPBQ1PP1/R3R1K1",
+            "r3r1k1/b4p2/2p1bqnB/1p1nN3/p2P4/2P4P/PPBQ1PP1/R3R1K1"
+          ]
+        },
+        "classification": "inaccuracy",
+        "before": 59.2,
+        "after": 45.9,
+        "verified": true,
+        "issues": [],
+        "explanation": {
+          "headline": "Retreating missed the Nxg7 sacrifice",
+          "what_happened": "You retreated the knight with `Ng3`, and after `Nxe3` `Rxe3` `exd4` `cxd4` `Nh4` Black trades off your dark-squared bishop and hits your king's knight, leaving the position balanced.",
+          "why_it_matters": "The engine wanted `Nxg7`: after `Kxg7` `Bxh6+` `Kg8` `Nxe5` you get two pawns for the piece, rip open the king's cover and attack the rook on e8, keeping your 59% edge. By retreating, you let Black's knight on d5 take your bishop and your initiative evaporated. Other active tries like `Qd3` or `Rad1` also held more than the retreat.",
+          "lesson": "When your knight lands on f5 next to a weakened castled king, check the sacrifice on g7 or h6 before you retreat, because the attack is often worth more than the piece.",
+          "verdict": "inaccuracy",
+          "standing_after": "balanced"
+        }
+      },
+      {
+        "number": 25,
+        "fen": "2r1r1k1/b4pp1/2pqb2p/1p6/p2PB3/2P2N1P/PP3QP1/R3R1K1 w - - 4 25",
+        "played": {
+          "uci": "a1d1",
+          "moves": [
+            "Rad1",
+            "Bxa2",
+            "Kh1",
+            "Qf6",
+            "Qg3",
+            "Bb3"
+          ],
+          "positions": [
+            "2r1r1k1/b4pp1/2pqb2p/1p6/p2PB3/2P2N1P/PP3QP1/3RR1K1",
+            "2r1r1k1/b4pp1/2pq3p/1p6/p2PB3/2P2N1P/bP3QP1/3RR1K1",
+            "2r1r1k1/b4pp1/2pq3p/1p6/p2PB3/2P2N1P/bP3QP1/3RR2K",
+            "2r1r1k1/b4pp1/2p2q1p/1p6/p2PB3/2P2N1P/bP3QP1/3RR2K",
+            "2r1r1k1/b4pp1/2p2q1p/1p6/p2PB3/2P2NQP/bP4P1/3RR2K",
+            "2r1r1k1/b4pp1/2p2q1p/1p6/p2PB3/1bP2NQP/1P4P1/3RR2K"
+          ]
+        },
+        "best": {
+          "uci": "b2b4",
+          "moves": [
+            "b4",
+            "Bb8",
+            "Re3",
+            "Qg3",
+            "Ne5",
+            "Qxf2+"
+          ],
+          "positions": [
+            "2r1r1k1/b4pp1/2pqb2p/1p6/pP1PB3/2P2N1P/P4QP1/R3R1K1",
+            "1br1r1k1/5pp1/2pqb2p/1p6/pP1PB3/2P2N1P/P4QP1/R3R1K1",
+            "1br1r1k1/5pp1/2pqb2p/1p6/pP1PB3/2P1RN1P/P4QP1/R5K1",
+            "1br1r1k1/5pp1/2p1b2p/1p6/pP1PB3/2P1RNqP/P4QP1/R5K1",
+            "1br1r1k1/5pp1/2p1b2p/1p2N3/pP1PB3/2P1R1qP/P4QP1/R5K1",
+            "1br1r1k1/5pp1/2p1b2p/1p2N3/pP1PB3/2P1R2P/P4qP1/R5K1"
+          ]
+        },
+        "classification": "inaccuracy",
+        "before": 41.6,
+        "after": 23.8,
+        "verified": true,
+        "issues": [],
+        "explanation": {
+          "headline": "Rook move left the a2 pawn hanging",
+          "what_happened": "You played `Rad1`, taking the rook off the a-file, and the bishop on e6 could simply grab the pawn on a2 with `Bxa2`. After `Kh1 Qf6 Qg3 Bb3` the bishop retreats safely and you are a pawn down; your win chance fell from 42% to 24%.",
+          "why_it_matters": "The rook on a1 was the only thing keeping the a2 pawn defended against the bishop's diagonal. The engine preferred `b4`, fixing the queenside and meeting `Bb8` with `Re3`, or `b3`, challenging the a4 pawn so that after `Re7 Bd3 Rce8 bxa4 bxa4` the a-pawn is no longer a target. Either way you keep material level and roughly 41-42% chances instead of giving a free pawn.",
+          "lesson": "Before moving a rook off its file, check which pawns it was quietly defending and whether an enemy bishop's diagonal reaches them.",
+          "verdict": "inaccuracy",
+          "standing_after": "opponent"
+        }
+      },
+      {
+        "number": 27,
+        "fen": "1br1r1k1/5pp1/2pq3p/1p6/p2PB2N/2P4P/bP3QP1/3RR1K1 w - - 2 27",
+        "played": {
+          "uci": "g2g4",
+          "moves": [
+            "g4",
+            "Qg3+",
+            "Qxg3",
+            "Bxg3",
+            "Nf5",
+            "Bxe1"
+          ],
+          "positions": [
+            "1br1r1k1/5pp1/2pq3p/1p6/p2PB1PN/2P4P/bP3Q2/3RR1K1",
+            "1br1r1k1/5pp1/2p4p/1p6/p2PB1PN/2P3qP/bP3Q2/3RR1K1",
+            "1br1r1k1/5pp1/2p4p/1p6/p2PB1PN/2P3QP/bP6/3RR1K1",
+            "2r1r1k1/5pp1/2p4p/1p6/p2PB1PN/2P3bP/bP6/3RR1K1",
+            "2r1r1k1/5pp1/2p4p/1p3N2/p2PB1P1/2P3bP/bP6/3RR1K1",
+            "2r1r1k1/5pp1/2p4p/1p3N2/p2PB1P1/2P4P/bP6/3Rb1K1"
+          ]
+        },
+        "best": {
+          "uci": "h4f3",
+          "moves": [
+            "Nf3",
+            "Qf6",
+            "Ra1",
+            "Bc4",
+            "g3",
+            "Kf8"
+          ],
+          "positions": [
+            "1br1r1k1/5pp1/2pq3p/1p6/p2PB3/2P2N1P/bP3QP1/3RR1K1",
+            "1br1r1k1/5pp1/2p2q1p/1p6/p2PB3/2P2N1P/bP3QP1/3RR1K1",
+            "1br1r1k1/5pp1/2p2q1p/1p6/p2PB3/2P2N1P/bP3QP1/R3R1K1",
+            "1br1r1k1/5pp1/2p2q1p/1p6/p1bPB3/2P2N1P/1P3QP1/R3R1K1",
+            "1br1r1k1/5pp1/2p2q1p/1p6/p1bPB3/2P2NPP/1P3Q2/R3R1K1",
+            "1br1rk2/5pp1/2p2q1p/1p6/p1bPB3/2P2NPP/1P3Q2/R3R1K1"
+          ]
+        },
+        "classification": "inaccuracy",
+        "before": 19.9,
+        "after": 7.7,
+        "verified": true,
+        "issues": [],
+        "explanation": {
+          "headline": "`g4` let Black trade queens with check",
+          "what_happened": "With 28 seconds left, you played `g4`, which weakened the g3 square and gave Black `Qg3+`. After `Qxg3` `Bxg3` `Nf5` `Bxe1`, Black takes your e1 rook and wins the exchange on top of the extra pawn.",
+          "why_it_matters": "`g4` loosened the dark squares around your king. Once the queen leaves d6, the b8 bishop's diagonal opens, so it recaptures on g3 with tempo against the e1 rook. The engine preferred `Nf3`, bringing the knight back to cover the kingside; after `Qf6` `Ra1` `Bc4` `g3` `Kf8` you keep about a 20% chance instead of 8%.",
+          "lesson": "Before pushing a pawn in front of your king, check which squares it stops guarding and whether an enemy queen or bishop can land there with check.",
+          "verdict": "inaccuracy",
+          "standing_after": "opponent"
+        }
+      }
+    ],
+    "summary": {
+      "summary": "You built a promising initiative against Black's weakened castled king, but chose a cautious retreat instead of a piece sacrifice that would have kept your edge, and the position drifted to equality. From there a rook move quietly dropped a queenside pawn, and under severe time pressure a pawn push in front of your king let Black force a queen trade with check and win the exchange, sealing the loss.",
+      "study_suggestions": [
+        {
+          "title": "Sacrificial attacks against a weakened king",
+          "why": "When your knight sat next to Black's loosened king cover, a sacrifice would have given you pawns, open lines and lasting pressure, while the retreat let Black trade off a key attacker and your initiative vanished. Practise attacking positions where you must calculate whether ripping open the king is worth a piece before defaulting to a safe retreat.",
+          "moment_move_numbers": [
+            19
+          ]
+        },
+        {
+          "title": "Checking what a piece or pawn was guarding before moving it",
+          "why": "Twice a natural-looking move removed a quiet defensive duty: the rook stopped protecting a pawn on an enemy bishop's diagonal, and a pawn push in front of your king gave up a square where Black landed with check and won material. Build a habit, especially when short on time, of asking which squares and pawns a unit currently covers and whether enemy long-range pieces can exploit them once it moves.",
+          "moment_move_numbers": [
+            25,
+            27
+          ]
+        }
+      ]
+    }
+  }
+}

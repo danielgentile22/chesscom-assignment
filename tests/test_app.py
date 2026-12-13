@@ -95,3 +95,29 @@ def test_poll_and_duplicate_starts(client):
     assert client.post("/jobs", json=SELECTION).json()["id"] == "running"
     other = {**SELECTION, "game_id": "other"}
     assert client.post("/jobs", json=other).status_code == 409
+
+
+def test_local_example_is_playable(client):
+    import chess
+
+    page = client.get("/")
+    assert page.status_code == 200 and "/static/app.js" in page.text
+    for path in (
+        "app.js",
+        "style.css",
+        "vendor/board.min.js",
+        "vendor/pieces/standard.svg",
+        "vendor/extensions/arrows/arrows.svg",
+    ):
+        assert client.get("/static/" + path).status_code == 200
+
+    example = client.get("/static/example.json").json()
+    moments = example["review"]["moments"]
+    assert len(moments) == 3
+    for moment in moments:
+        for line in (moment["played"], moment["best"]):
+            board = chess.Board(moment["fen"])
+            assert board.parse_san(line["moves"][0]).uci() == line["uci"]
+            for move, position in zip(line["moves"], line["positions"], strict=True):
+                board.push_san(move)
+                assert board.board_fen() == position
