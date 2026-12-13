@@ -15,9 +15,9 @@
       <button class="link" popovertarget="about">How it works</button>
       <div id="about" popover>
         <h2>How it works</h2>
-        <p>Choose a finished game from a public Chess.com profile. Stockfish compares your moves with the best alternatives and picks up to three Key moments.</p>
+        <p>Choose a finished game from a public Chess.com profile. Stockfish runs in your browser. It scores every move, picks up to three Key moments and checks those positions more deeply.</p>
         <p>Claude uses the engine’s findings to explain each position. The app checks the moves, classification and standing. It flags explanations that still fail after a retry.</p>
-        <p>Win chances are estimates. The coach can still misread a tactic. Play through the lines to check its reasoning.</p>
+        <p>Scores favor White when positive. The move symbols use this app’s own rules. A Brilliant (!!) move is a sound sacrifice confirmed by deeper analysis. Scores favor White when positive. The move symbols use this app’s own rules. A Brilliant (!!) move is a sound sacrifice confirmed by deeper analysis. Win chances are estimates. The coach can still misread a tactic. Play through the lines to check its reasoning.</p>
         <button class="link" popovertarget="about" popovertargetaction="hide">Close</button>
       </div>
     </div>
@@ -27,7 +27,7 @@
     <section id="home">
       <div class="intro">
         <h1 tabindex="-1">Review your game</h1>
-        <p>Find the moves that changed your chances, see what Stockfish recommends, and take a lesson into your next game.</p>
+        <p>Replay every move, try alternatives and learn from Key moments with your AI coach.</p>
         <form id="lookup">
           <label for="username">Chess.com username</label>
           <div class="search">
@@ -62,19 +62,52 @@
     </section>
 
     <section id="review" hidden>
-      <button id="back" class="link"></button>
-      <h1 tabindex="-1">Game review</h1>
-      <p id="details"></p>
-      <div id="choices" role="group" aria-label="Key moments"></div>
-      <div id="workspace">
-        <div class="position">
-          <div id="board" class="board" role="img"></div>
-          <div id="lines" aria-label="Engine lines"></div>
-        </div>
-        <article id="coaching" aria-live="polite"></article>
+      <div id="review-head">
+        <button id="back" class="link"></button>
+        <h1 tabindex="-1">Game review</h1>
+        <p id="details"></p>
       </div>
-      <section id="summary"></section>
+      <div id="workspace">
+        <section class="position" aria-label="Game replay">
+          <div id="top-player" class="player"></div>
+          <div id="evaluation" aria-label="White evaluation"><div></div><strong></strong></div>
+          <div id="board" class="board" aria-label="Chessboard"></div>
+          <div id="bottom-player" class="player"></div>
+          <div class="transport">
+            <button id="first" aria-label="Starting position" title="Starting position (Home)">
+              <svg viewBox="0 0 24 24"><path d="M5 5v14M18 5l-8 7 8 7"/></svg>
+            </button>
+            <button id="prev" aria-label="Previous move" title="Previous move (Left)">
+              <svg viewBox="0 0 24 24"><path d="m16 5-8 7 8 7"/></svg>
+            </button>
+            <strong id="current"></strong>
+            <button id="next" aria-label="Next move" title="Next move (Right)">
+              <svg viewBox="0 0 24 24"><path d="m8 5 8 7-8 7"/></svg>
+            </button>
+            <button id="last" aria-label="Final position" title="Final position (End)">
+              <svg viewBox="0 0 24 24"><path d="M19 5v14M6 5l8 7-8 7"/></svg>
+            </button>
+          </div>
+        </section>
+        <section id="panel">
+          <div id="panes">
+            <button id="coach-tab">Coach</button><button id="summary-tab">Summary</button>
+          </div>
+          <div id="choices" role="group" aria-label="Key moments"></div>
+          <article id="coaching" aria-live="polite"></article>
+          <section id="summary" hidden></section>
+        </section>
+        <section id="scoresheet">
+          <div class="sheet-title"><h2>Moves</h2><span id="result"></span></div>
+          <div id="timeline" aria-label="White evaluation throughout the game"></div>
+          <div id="moves" aria-label="Game moves"></div>
+        </section>
+      </div>
     </section>
+    <dialog id="promote"><h2>Promote pawn</h2><form method="dialog">
+      <button value="q">Queen</button><button value="r">Rook</button>
+      <button value="b">Bishop</button><button value="n">Knight</button>
+    </form></dialog>
   </main>
 </body>
 </html>

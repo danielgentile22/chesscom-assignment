@@ -1,28 +1,7 @@
-import { Chessboard, COLOR, Arrows } from "./vendor/board.min.js";
-
-const byId = id => document.getElementById(id);
+import { analyze } from "./engine.js";
+import { openReview } from "./replay.js";
+import { byId, button, element, titleCase, createBoard, markPosition, variations } from "./ui.js";
 const username = byId("username");
-const titleCase = value => value.charAt(0).toUpperCase() + value.slice(1).replaceAll("_", " ");
-
-function element(tag, text, className) {
-  const node = document.createElement(tag);
-  if (text) node.textContent = text;
-  if (className) node.className = className;
-  return node;
-}
-
-function button(label, action, className) {
-  const node = element("button", label, className);
-  node.onclick = action;
-  return node;
-}
-
-// Only backticked chess notation gets formatting. All provider text stays plain text.
-function prose(tag, text) {
-  const node = element(tag);
-  text.split("`").forEach((part, i) => node.append(i % 2 ? element("code", part) : part));
-  return node;
-}
 
 function show(id) {
   for (const view of document.querySelectorAll("main > section")) {
@@ -124,26 +103,27 @@ async function startReview(game) {
   stage.textContent = "Starting review…";
   show("working");
   try {
-    const { id } = await request("/jobs", {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username: me, game_id: game.id }),
+    const post = (url, data) => request(url, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data),
     });
+    const results = await analyze({ username: me, game_id: game.id }, post,
+      (message, done, total, base, span) => {
+        stage.textContent = message + " · " + done + " of " + total;
+        progress.value = base + span * done / Math.max(total, 1);
+      });
+    progress.value = 85;
+    stage.textContent = "Writing and checking coaching explanations…";
+    const { id } = await post("/jobs", results);
     while (true) {
-      const job = await request(`/jobs/${id}`);
+      const job = await request("/jobs/" + id);
       if (job.error) throw new Error(job.error);
       if (job.review) {
-        openReview(game, job.review);
+        present(game, job.review);
         return;
       }
-      if (job.stage === "analyzing") {
-        const percent = Math.round(job.fraction * 100);
-        progress.value = percent;
-        stage.textContent = `Stockfish is analyzing your moves · ${percent}%`;
-      } else {
-        progress.removeAttribute("value");
-        stage.textContent = job.stage === "explaining"
-          ? "Writing and checking the coaching explanations…"
-          : "Summarizing your game…";
+      if (job.stage === "summarizing") {
+        progress.value = 95;
+        stage.textContent = "Summarizing your game…";
       }
       await new Promise(resolve => setTimeout(resolve, 1000));
     }
@@ -154,143 +134,17 @@ async function startReview(game) {
   }
 }
 
-function createBoard(container, color, moment) {
-  return new Chessboard(container, {
-    assetsUrl: "/static/vendor/",
-    position: moment.fen,
-    orientation: COLOR[color],
-    style: { animationDuration: 0 },
-    extensions: [{ class: Arrows, props: { headSize: 5, offsetTo: 0.38 } }],
-  });
-}
-
-function variations(moment) {
-  return moment.played.uci === moment.best.uci
-    ? [["best", "Played & best", moment.best]]
-    : [["played", "Played", moment.played], ["best", "Best", moment.best]];
-}
-
-function markPosition(board, moment) {
-  board.removeArrows();
-  board.setPosition(moment.fen, false);
-  const descriptions = [];
-  for (const [type, label, line] of variations(moment)) {
-    const from = line.uci.slice(0, 2), to = line.uci.slice(2, 4);
-    board.addArrow({ class: type }, from, to);
-    descriptions.push(`${label} ${line.moves[0]} from ${from} to ${to}`);
-  }
-  board.context.setAttribute("aria-label", `Before move ${moment.number}. ${descriptions.join(". ")}.`);
-}
-
-function showLines(board, moment, color) {
-  const lines = byId("lines");
-  const reset = button("Before the move", () => {
-    markPosition(board, moment);
-    select(reset);
-  }, "reset");
-  function select(current) {
-    for (const control of lines.querySelectorAll("button")) {
-      control.setAttribute("aria-pressed", control === current);
-    }
-  }
-  lines.replaceChildren(reset, element("span", "Select a move to see the position.", "hint"));
-  for (const [type, label, line] of variations(moment)) {
-    const row = element("div", "", "line");
-    row.append(element("span", label, "key " + type));
-    line.moves.forEach((move, i) => {
-      const ply = i + (color === "black" ? 1 : 0);
-      const number = moment.number + Math.floor(ply / 2);
-      const prefix = ply % 2 === 0 ? number + ". " : i === 0 ? number + "... " : "";
-      const step = button(prefix + move, () => {
-        board.removeArrows();
-        board.setPosition(line.positions[i], false);
-        board.context.setAttribute("aria-label", `${label} line after ${number}, ${move}.`);
-        select(step);
-      });
-      row.append(step);
-    });
-    lines.append(row);
-  }
-  reset.click();
-}
-
-function showCoaching(moment) {
-  const article = byId("coaching");
-  const text = moment.explanation;
-  article.replaceChildren();
-  if (!moment.verified) {
-    const warning = element("div", "", "warning");
-    warning.append(element("strong", text ? "Unverified explanation" : "Explanation unavailable"));
-    for (const issue of moment.issues) warning.append(prose("p", issue));
-    article.append(warning);
-  }
-  if (text) article.append(prose("h2", text.headline));
-  const chances = moment.classification === "only_move"
-    ? `You kept a ${Math.round(moment.after)}% win chance.`
-    : `Your win chance went from ${Math.round(moment.before)}% to ${Math.round(moment.after)}%.`;
-  article.append(element("p", chances, "chances"));
-  if (text) {
-    article.append(prose("p", text.what_happened), prose("p", text.why_it_matters),
-      element("h3", "Lesson"), prose("p", text.lesson));
-  } else {
-    article.append(element("p", "You can still compare the moves Stockfish analyzed on the board."));
-  }
-}
-
-function showSummary(summary, moments) {
-  const section = byId("summary");
-  section.hidden = !summary;
-  if (!summary) return;
-  section.replaceChildren(element("h2", "Game summary"), element("p", summary.summary));
-  if (summary.study_suggestions.length) section.append(element("h2", "Study suggestions"));
-  for (const suggestion of summary.study_suggestions) {
-    section.append(element("h3", suggestion.title), element("p", suggestion.why));
-    for (const number of new Set(suggestion.moment_move_numbers)) {
-      const index = moments.findIndex(m => m.number === number && m.verified);
-      if (index < 0) continue;
-      section.append(button("Move " + number, () => {
-        const choice = byId("choices").children[index];
-        choice.click();
-        choice.focus();
-        choice.scrollIntoView({ block: "start" });
-      }, "link"));
-    }
-  }
-}
-
-let board;
-function openReview(game, review, example = false) {
-  const { me, name, result, date } = match(game);
-  const { moments, summary } = review;
-  byId("back").textContent = example ? "Find your games" : "Back to recent games";
-  byId("back").onclick = () => show(example ? "home" : "games");
+function present(game, review, example = false) {
+  const { result, date } = match(game);
   byId("review").querySelector("h1").textContent = example ? "Example review" : "Game review";
-  byId("details").textContent = [
-    `${me} as ${titleCase(game.color)} vs ${name}`, result, timeControl(game), date, game.opening,
-  ].filter(Boolean).join(" · ");
+  byId("details").textContent = [result, timeControl(game), date, game.opening].filter(Boolean).join(" · ");
+  byId("back").textContent = example ? "Find your games" : "Recent games";
   show("review");
-  board?.destroy();
-  board = null;
-  byId("workspace").hidden = !moments.length;
-  showSummary(summary, moments);
-  const choices = byId("choices");
-  if (!moments.length) {
-    choices.replaceChildren(element("p", "Stockfish found no Key moments after the opening. Try another game."));
-    return;
-  }
-  board = createBoard(byId("board"), game.color, moments[0]);
-  choices.replaceChildren(...moments.map(moment => {
-    const dots = game.color === "white" ? "." : "...";
-    const choice = button("", () => {
-      for (const node of choices.children) node.setAttribute("aria-pressed", node === choice);
-      showLines(board, moment, game.color);
-      showCoaching(moment);
-    });
-    choice.append(element("strong", moment.number + dots + " " + moment.played.moves[0]),
-      element("span", titleCase(moment.classification)));
-    return choice;
-  }));
-  choices.firstChild.click();
+  const close = openReview(game, review);
+  byId("back").onclick = () => {
+    close();
+    show(example ? "home" : "games");
+  };
 }
 
 async function loadExample() {
@@ -301,7 +155,7 @@ async function loadExample() {
   markPosition(sample, first);
   byId("sample-legend").append(element("span", "Move " + first.number),
     ...variations(first).map(([type, label, line]) => element("span", label + " " + line.moves[0], "key " + type)));
-  byId("demo").onclick = () => openReview(game, review, true);
+  byId("demo").onclick = () => present(game, review, true);
   byId("demo").hidden = false;
 }
 
