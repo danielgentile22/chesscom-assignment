@@ -93,6 +93,9 @@ A **Coaching explanation** written from the full **Fact sheet**.
 **Ungrounded explanation**:
 A **Coaching explanation** written from the bare move list and the move number alone, used only as the comparison baseline.
 
+**Engine-only explanation**:
+A **Coaching explanation** written from the move list plus the **Engine evaluation**'s verdict, win chances, standing and best line, without the **Fact sheet**'s per-move facts or closed list of moves. Used only in the evaluation, to separate what the engine results give from what the **Fact sheet** adds.
+
 **Invented move**:
 A move mentioned in a **Coaching explanation** that is illegal in the position or absent from its **Fact sheet**.
 _Avoid_: Hallucination (too broad)

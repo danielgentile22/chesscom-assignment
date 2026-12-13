@@ -93,30 +93,45 @@ records why the work is split into narrow calls with a closed list of allowed mo
 
 ## Evaluation
 
-Grounded explanations (the Fact sheet in the prompt) against an ungrounded baseline (the
-move list only), on 27 Key moments from 9 games by players whose rapid ratings were about
-1100, 1550 and 2200 (the games themselves include other time controls and ratings). Both
-are scored by the same verifier; the evaluation was run three times.
+Three ways of explaining the same 27 Key moments, from 9 games by players whose rapid
+ratings were about 1100, 1550 and 2200 (the games include other time controls and ratings),
+all scored by the same verifier:
 
-| | Grounded | Ungrounded (runs 1 / 2 / 3) |
-|---|---|---|
-| Explanations with an invented move | 0/27 in every run | 10/27 / 2/27 / 12/27 |
-| Invented moves: legal but never graded / illegal | 0 / 0 | 10 / 3, 2 / 0, 15 / 2 |
-| Verdict contradicts the engine | 0/27 | 12/27 / 9/27 / 12/27 |
-| Who-stands-better contradicts the engine | 0/27 | 9/27 / 8/27 / 7/27 |
+- **Grounded:** the app's prompt, the Fact sheet.
+- **Engine only:** the game's moves plus the engine's verdict, win chances, standing, the
+  line after the move played and the engine's best line. No per-move facts, no material, no
+  closed list of moves, no retry. This separates what the engine results give from what the
+  Fact sheet adds.
+- **Ungrounded:** the game's moves only.
 
-The grounded coach mentioned about three times as many moves and never invented one. The
-baseline's invented-move rate is noisy between runs; its disagreement with the engine is
-not. Moves the baseline quoted from the actual game don't count as invented.
+| Run 3 | Grounded | Engine only | Ungrounded |
+|---|---|---|---|
+| Explanations with an invented move | 0/27 | 1/27 | 12/27 |
+| Verdict or standing contradicts the engine | 0/27 | 0/27 | 15/27 |
+| Moves mentioned | 322 | 124 | 113 |
+| False claims in a hand check of five | 0 | 2 | |
 
-The grounded coach is told the verdict and standing, so those two rows are nearly
-guaranteed for it; the meaningful comparison is the invented-move count. Passing the
-verifier doesn't make the prose right either. A review of run 2's output found material
-claims carried past the point the Fact sheet gave them for, and a false "guards" claim.
-That led to the end-of-line material and defence facts described above (run 3). In a hand
-check of five run-3 explanations, every material count, attack and defence matched a note;
-two true claims (a pin and a safety claim) had no note behind them. Method, the hand check and caveats are in
-[evals/README.md](evals/README.md).
+**Most of the gain comes from the engine results, not the Fact sheet.** Given only the
+verdict and best line, the model stopped inventing moves almost entirely and never
+contradicted the engine. What the Fact sheet adds is narrower:
+
+- **Accurate prose.** In the five hand-checked moments, the engine-only coach made two false
+  claims: that `Nd5` "ignored" a threat to b4 (it defends b4, but can be traded off), and
+  that a knight "could have hopped to e3 and forked your queen and rook" (a bishop covers
+  e3). The grounded coach made none. Its material counts, attacks and defences all matched a
+  note, and two true claims (a pin and a safety claim) had no note behind them.
+- **More to work with.** The grounded coach cited about 2.6 times as many moves, because the
+  Fact sheet carries three engine lines instead of one, with facts for every move.
+- **A guarantee rather than a rate.** One engine-only explanation invented a move; the
+  grounded coach can't, because the verifier and its retry stand behind the closed list.
+
+The ungrounded baseline was run three times (10, 2 and 12 explanations with an invented
+move out of 27), so its rate is noisy; its disagreement with the engine is not. Engine only
+was run once, and five explanations is a small hand check, so the prose comparison is
+suggestive, not settled. Passing the verifier doesn't make the prose right: a review of an
+earlier run found material claims carried past the point the Fact sheet gave them for and a
+false "guards" claim, which led to the end-of-line material and defence facts described
+above. Method, all runs and caveats are in [evals/README.md](evals/README.md).
 
 ## Limitations
 
@@ -239,7 +254,7 @@ rules library and piece licenses. Font licenses ship in
 
 ## Time spent
 
-About 150 minutes of logged work, against the brief's suggested 4 hours. The per-session log is in [TIMELOG.md](TIMELOG.md).
+About 162 minutes of logged work, against the brief's suggested 4 hours. The per-session log is in [TIMELOG.md](TIMELOG.md).
 
 | Part | Minutes |
 |------|---------|
@@ -248,9 +263,9 @@ About 150 minutes of logged work, against the brief's suggested 4 hours. The per
 | Core build | 18 |
 | Prompt and context engineering | 5 |
 | Frontend | 28 |
-| Testing and evaluation | 36 |
+| Testing and evaluation | 48 |
 | Write-up | 8 |
-| **Total** | 150 |
+| **Total** | 162 |
 
 ## AI usage
 

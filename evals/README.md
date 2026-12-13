@@ -1,7 +1,8 @@
 # Evaluation
 
-Does grounding the coach in engine facts stop it from making things up? This compares two
-ways of explaining the same Key moments, scored by the same verifier.
+Does grounding the coach in engine facts stop it from making things up, and how much of that
+comes from the Fact sheet rather than from the engine results alone? This compares three ways
+of explaining the same Key moments, scored by the same verifier.
 
 ```sh
 uv run python -m evals.run_eval run      # needs ANTHROPIC_API_KEY and Stockfish on PATH
@@ -17,6 +18,11 @@ run reproducible.
   1100, 1550 and 2200, sampled from a public Chess.com club. 27 Key moments in total.
 - **Grounded:** the app's own path. The prompt is the rendered **Fact sheet**, and the
   verifier's one retry is allowed. Scored on the first answer and on the final one.
+- **Engine only** (run 3 only): the ungrounded prompt plus the engine's verdict, win chances
+  before and after, standing, the line after the move played and the engine's best line, and
+  an instruction to use the engine's verdict and standing. No per-move facts, no material, no
+  pieces in danger, no closed list of moves, no retry. It sees one engine alternative where the
+  Fact sheet shows three.
 - **Ungrounded:** the game's full move list, the player's colour and the move number. Same
   model, same output schema, same rules about backticks. No retry.
 - **Scoring:** every move an explanation mentions is checked against that moment's Fact sheet.
@@ -64,6 +70,25 @@ and `9065078`.
   review said a bishop on e4 guards a pawn on h3, which it can't. The verifier checks moves,
   not prose, so none of these was caught.
 
+### Engine only (run 3)
+
+| | Grounded, first answer | Engine only | Ungrounded |
+|---|---|---|---|
+| Passed every check (quoting the game allowed) | 27/27 | 26/27 (96%) | 7/27 (26%) |
+| Moves mentioned | 322 | 124 | 113 |
+| Moves played in the game, outside the Fact sheet (not counted as invented) | 0 | 16 | 32 |
+| Invented moves: legal but never graded / illegal | 0 / 0 | 1 / 0 | 15 / 2 |
+| Explanations with at least one invented move | 0/27 | 1/27 (4%) | 12/27 (44%) |
+| Verdict or standing contradicts the engine | 0/27 | 0/27 | 15/27 (56%) |
+
+- **The engine results do most of the work.** With the verdict, win chances and best line in
+  the prompt, invented moves fell from 12 explanations to 1 and contradictions with the engine
+  disappeared. The one invented move was `Qxe2` at 18.Qc1 in a ~1550 game.
+- **The Fact sheet's own contribution is the prose and the coverage.** It removes the last
+  invented move with a guarantee (the closed list and the retry), gives the coach about 2.6
+  times as many moves to cite (three lines with facts for every move, against one line), and,
+  in the hand check below, the difference between two false tactical claims and none.
+
 ## Reading five by hand
 
 [results/hand-check.md](results/hand-check.md) shows five random moments side by side.
@@ -83,6 +108,13 @@ and `9065078`.
   d1", and the Fact sheet says "`17... Nf2+`: check; attacks White's queen on d1". The same
   holds for "after `Rxd8` Black's rook immediately hits your bishop on a8" and "`Rb3` goes
   after the pawn on b6".
+- **Engine-only explanations get the verdict and the main line right, but two of the five
+  make a false tactical claim.** At 23.Nd5 it says the knight move "ignored" the threat to the
+  b4 pawn; in fact `Nd5` defends b4, and the problem is that the defender can be traded off,
+  which the grounded coach explains from its notes. At 15.Qxg4 it says the knight "could have
+  hopped to e3 and forked your queen and rook"; the fork squares are right, but the bishop on
+  d2 covers e3, so the knight would simply be taken. The other three (13.Qxd8, 39.Rxc3,
+  6...Bg4) hold up on the board, including "a rook against Black's knight" and the pin on f3.
 - **Ungrounded explanations read well and are often right about the idea,** but they say
   things the engine never considered (run 1: "Black's `Bd7` reply hits your queen and
   rook"), disagree with the engine's verdict, and use hindsight, justifying a move by what
@@ -92,14 +124,21 @@ and `9065078`.
 
 - **Small sample, noisy baseline:** 27 moments, three players, three runs. The baseline's
   invented-move rate moved between 7% and 44%, so treat any single figure as rough. The
-  grounded result (0 in 81 explanations) and the contradiction rates held up.
+  grounded result (0 in 81 explanations) and the contradiction rates held up. Engine only was
+  run once, and its prose was hand-checked on five moments, so "two false claims against
+  none" is suggestive, not a measured rate.
+- **Engine only sees less than the Fact sheet in two ways:** no per-move facts, and one
+  engine alternative instead of three. The move-coverage gap is partly the second. The prose
+  gap is the first: both false claims are about what a piece defends or covers, which is what
+  the per-move notes state and what the grounded prompt forbids claiming without a note.
 - **The verdict comparison partly measures vocabulary.** The ungrounded model has never seen
   our definitions of Best, Good or Only move, so some disagreement is about labels, not chess.
   The invented-move counts don't have this problem.
 - **The verifier is also the scorer.** By construction the grounded coach can't invent a move
   and pass, and it is told the verdict and standing, so those rows are nearly guaranteed for
-  it. The meaningful comparison is the invented-move count; the hand check covers the prose. Prose claims ("this weakens the dark
-  squares") are still unscored in both conditions; the per-move facts make them traceable,
-  not automatically checked.
+  it. The engine-only condition gets the same verdict and standing, so the comparison that
+  isolates the Fact sheet is invented moves and the hand-checked prose. Prose claims ("this
+  weakens the dark squares") are unscored in every condition; the per-move facts make them
+  traceable, not automatically checked.
 - **Quoting the game is credited without checking timing:** a real game move cited at the
   wrong moment isn't counted against the baseline. This favours the baseline.
