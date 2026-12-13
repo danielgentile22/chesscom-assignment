@@ -139,3 +139,80 @@ class FactSheet(BaseModel):
     played_facts: LineFacts
     best_facts: list[LineFacts]
     allowed_moves: list[str]  # every SAN move appearing in this sheet's lines
+
+
+# ---------------------------------------------------------------- explain and verify
+
+
+class Standing(StrEnum):
+    """Who the position favours after the move, as the coach states it."""
+
+    REVIEWED_PLAYER = "reviewed_player"
+    BALANCED = "balanced"
+    OPPONENT = "opponent"
+
+
+class MomentExplanation(BaseModel):
+    """What the Explain call returns for one Key moment (the Coaching explanation)."""
+
+    headline: str
+    what_happened: str
+    why_it_matters: str
+    lesson: str
+    verdict: Classification  # must echo the Fact sheet's classification
+    standing_after: Standing  # must agree with the engine's win probability after the move
+
+
+class IssueKind(StrEnum):
+    ILLEGAL_MOVE = "illegal_move"  # not legal anywhere in the Fact sheet's positions
+    UNLISTED_MOVE = "unlisted_move"  # legal, but not among the Fact sheet's moves
+    WRONG_VERDICT = "wrong_verdict"
+    WRONG_STANDING = "wrong_standing"
+
+
+class Issue(BaseModel):
+    kind: IssueKind
+    detail: str
+    move: str | None = None
+
+
+class Verification(BaseModel):
+    issues: list[Issue]
+    moves_checked: list[str]
+
+    @property
+    def ok(self) -> bool:
+        return not self.issues
+
+
+class ReviewedMoment(BaseModel):
+    fact_sheet: FactSheet
+    explanation: MomentExplanation | None  # None if the model refused or failed twice
+    verification: Verification | None
+    attempts: int
+    verified: bool  # False means show it as an Unverified explanation
+
+
+class StudySuggestion(BaseModel):
+    title: str
+    why: str
+    moment_move_numbers: list[int]  # the Key moments it comes from
+
+
+class GameSummary(BaseModel):
+    """What the Summarize call returns."""
+
+    summary: str
+    study_suggestions: list[StudySuggestion]
+
+
+class VerifiedReview(BaseModel):
+    """The finished Game review."""
+
+    game: Game
+    username: str
+    color: Color
+    moments: list[ReviewedMoment]
+    summary: GameSummary | None
+    model: str
+    prompt_version: str

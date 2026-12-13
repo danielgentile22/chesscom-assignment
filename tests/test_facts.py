@@ -1,7 +1,7 @@
 import chess
 
-from coach.facts import build_fact_sheet, line_facts, material, outcome, pieces_in_danger
-from coach.models import Classification, Color, EngineLine, KeyMoment
+from coach.facts import line_facts, material, outcome, pieces_in_danger
+from coach.models import Color, EngineLine
 
 
 def test_material_counts_from_each_side():
@@ -44,39 +44,8 @@ def test_mate_and_capture_detected():
     assert line_facts(board, line).is_mate
 
 
-def test_fact_sheet_lists_every_move_it_mentions(trap_game):
-    board = chess.Board("r1b1kbnr/pppp1ppp/8/4N1q1/2BnP3/8/PPPP1PPP/RNBQK2R w KQkq - 1 5")
-    played = EngineLine(
-        move_san="Nxf7",
-        move_uci="e5f7",
-        win_pct=5,
-        score_cp=-900,
-        mate_in=None,
-        pv_san=["Nxf7", "Qxg2", "Rf1", "Qxe4+"],
-    )
-    best = EngineLine(
-        move_san="Bxf7+",
-        move_uci="c4f7",
-        win_pct=55,
-        score_cp=40,
-        mate_in=None,
-        pv_san=["Bxf7+", "Ke7", "O-O"],
-    )
-    moment = KeyMoment(
-        ply=8,
-        move_number=5,
-        color=Color.WHITE,
-        fen_before=board.fen(),
-        played=played,
-        best_lines=[best, played],
-        win_before=55,
-        win_after=5,
-        win_loss=50,
-        only_move_gap=None,
-        classification=Classification.BLUNDER,
-        clock_seconds=None,
-    )
-    sheet = build_fact_sheet(trap_game, Color.WHITE, moment)
+def test_fact_sheet_lists_every_move_it_mentions(trap_sheet):
+    sheet = trap_sheet
     assert sheet.reviewed_player == "trapped" and sheet.opponent == "trapper"
     assert sheet.reviewed_player_outcome == "lost"
     assert set(sheet.allowed_moves) == {"Nxf7", "Qxg2", "Rf1", "Qxe4+", "Bxf7+", "Ke7", "O-O"}
