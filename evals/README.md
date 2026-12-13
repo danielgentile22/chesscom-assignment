@@ -91,10 +91,12 @@ and `9065078`.
 
 ## Reading five by hand
 
-[results/hand-check.md](results/hand-check.md) shows five random moments side by side.
+[results/hand-check.md](results/hand-check.md) shows five random moments side by side. The
+claim-by-claim checks below were done by the coding agent at my request, against each Fact sheet
+and the board; I reviewed its findings.
 
-- **Grounded explanations matched the engine in all five, in every run.** In run 3 I checked
-  each concrete claim in the five against its Fact sheet and the board. Every material count
+- **Grounded explanations matched the engine in all five, in every run.** In run 3 the agent
+  checked each concrete claim in the five against its Fact sheet and the board. Every material count
   ("you finish up 2 pawns", "leaves you down 3 pawns") and every attack and defence
   ("`e4` Black's pawn also attacks your knight on f3", "`Nc2`, which also defends b4") has a
   matching note. Two claims have no note behind them, though both are true on the board:
@@ -103,7 +105,7 @@ and `9065078`.
   perfectly. Phrases such as "your stranded bishop" are
   interpretation, not facts.
 - **Run 2's prose claims now trace to computed facts.** In run 1 the coach wrote "`Nf2+`
-  forks your king and pieces", which was true (I checked it on the board) but not stated
+  forks your king and pieces", which was true on the board but not stated
   anywhere in the Fact sheet. In run 2 it wrote "`Nf2+` forks your king and your queen on
   d1", and the Fact sheet says "`17... Nf2+`: check; attacks White's queen on d1". The same
   holds for "after `Rxd8` Black's rook immediately hits your bishop on a8" and "`Rb3` goes
