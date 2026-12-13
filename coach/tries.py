@@ -12,7 +12,7 @@ import chess
 
 from coach.analyze import DEFAULT_SETTINGS, SearchLine, Settings, _moment
 from coach.facts import build_fact_sheet, line_facts
-from coach.models import Color, FactSheet, Game, KeyMoment
+from coach.models import Color, FactSheet, Game, KeyMoment, ReviewedMoment
 
 
 class TryError(ValueError):
@@ -45,3 +45,32 @@ def build_try_sheet(game: Game, color: Color, moment: KeyMoment, search: SearchL
     sheet.played_in_game_facts = line_facts(chess.Board(moment.fen_before), game_line, me)
     sheet.played_in_game_classification = moment.classification
     return sheet
+
+
+def search_for(moment: KeyMoment, uci: str) -> SearchLine:
+    """The moment's own deep line for one of the engine's choices, as a restricted search."""
+    line = next(ln for ln in moment.best_lines if ln.move_uci == uci)
+    board = chess.Board(moment.fen_before)
+    pv = []
+    for san in line.pv_san:
+        move = board.parse_san(san)
+        pv.append(move.uci())
+        board.push(move)
+    mate = line.mate_in is not None
+    return SearchLine(score=line.mate_in if mate else line.score_cp, mate=mate, pv=pv[:6])
+
+
+def try_response(index: int, sheet: FactSheet, result: ReviewedMoment) -> dict:
+    m = sheet.moment
+    return {
+        "moment": index,
+        "move": m.played.move_san,
+        "uci": m.played.move_uci,
+        "classification": m.classification,
+        "before": m.win_before,
+        "after": m.win_after,
+        "line": {"uci": m.played.move_uci, "moves": m.played.pv_san},
+        "verified": result.verified,
+        "issues": [i.detail for i in result.verification.issues] if result.verification else [],
+        "explanation": result.explanation.model_dump() if result.explanation else None,
+    }

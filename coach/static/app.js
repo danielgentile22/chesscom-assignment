@@ -142,7 +142,7 @@ async function loadExample() {
   markPosition(sample, first);
   byId("sample-legend").append(element("span", "Move " + first.number),
     ...variations(first).map(([type, label, line]) => element("span", label + " " + line.moves[0], "key " + type)));
-  byId("demo").onclick = () => present(game, review, true);
+  byId("demo").onclick = () => present(game, review, true, "example");
   byId("demo").hidden = false;
 }
 

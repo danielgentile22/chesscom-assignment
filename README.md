@@ -157,8 +157,9 @@ hand check of five moments and caveats are in [evals/README.md](evals/README.md)
 - **Explain this move:** at a Key moment, choose **Compare moves**, play a different move on
   the board and select **Explain this move**. Stockfish grades it in the browser exactly as
   the deep pass grades a game move, and the coach explains it with the same prompt and the
-  same verifier, compared against the move you played in the game. Needs a live review
-  with an API key; one model call per new move, cached after that.
+  same verifier, compared against the move you played in the game. One model call per new
+  move, cached after that. In the example review, the engine's alternatives at each Key
+  moment are pre-explained, so they work without an API key; other moves need one.
 - **Summary** contains the game summary and Study suggestions. The links
   return to the corresponding Key moments.
 
@@ -192,6 +193,11 @@ jobs. The browser caches up to ten game analyses locally. Model responses and
 CLI analyses use `.cache/` by default. The optional CLI uses native Stockfish
 on PATH or at `STOCKFISH_PATH` and may report different evaluations.
 
+The example review is rebuilt from the committed game and browser engine results in
+`coach/example/`, with the current prompt: `uv run python -m coach.example` (needs an API
+key). It rewrites `coach/static/example.json` and the pre-explained tried moves in
+`coach/example/tries.json`.
+
 ## Checks
 
 ```sh
@@ -215,7 +221,7 @@ rules library and piece licenses. Font licenses ship in
 
 ## Time spent
 
-About 112 minutes of logged work, against the brief's suggested 4 hours. The per-session log is in [TIMELOG.md](TIMELOG.md).
+About 116 minutes of logged work, against the brief's suggested 4 hours. The per-session log is in [TIMELOG.md](TIMELOG.md).
 
 | Part | Minutes |
 |------|---------|
@@ -223,10 +229,10 @@ About 112 minutes of logged work, against the brief's suggested 4 hours. The per
 | Planning | 50 |
 | Core build | 18 |
 | Prompt and context engineering | 5 |
-| Frontend | 24 |
+| Frontend | 28 |
 | Testing and evaluation | 8 |
 | Write-up | 2 |
-| **Total** | 112 |
+| **Total** | 116 |
 
 ## AI usage
 

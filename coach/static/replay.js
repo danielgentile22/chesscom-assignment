@@ -323,6 +323,9 @@ export function openReview(game, review, jobId = null) {
     }
     if (jobId && review.deep) {
       article.append(element("p", "Have your own idea? Choose Compare moves, play your move on the board and select Explain this move."));
+      const ready = review.ready_tries?.[moments.indexOf(moment)];
+      if (ready?.length) article.append(prose("p", "Ready in this example without an API key: " +
+        ready.map(san => "`" + san + "`").join(", ") + ". Any other move needs a key."));
     }
   }
 

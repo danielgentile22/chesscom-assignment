@@ -14,11 +14,12 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StringConstraints
 
 from coach.analyze import DEFAULT_SETTINGS, SearchLine, deepen, read_game, scan
+from coach.example import example, shipped_tries
 from coach.explain import CoachModel, explain_moment
 from coach.fetch import PlayerNotFound, recent_games
 from coach.models import EngineLine, Game, GameAnalysis, VerifiedReview
 from coach.review import review_game
-from coach.tries import TryError, build_try_sheet
+from coach.tries import TryError, build_try_sheet, try_response
 
 load_dotenv()
 STATIC = Path(__file__).with_name("static")
@@ -212,32 +213,30 @@ class TryRequest(BaseModel):
 @app.post("/jobs/{job_id}/tries")
 async def explain_try(job_id: str, request: TryRequest):
     """Explain a Tried move with the same Explain prompt and verifier as a Key moment."""
-    job = jobs.get(job_id)
-    if not job or not job.analysis or not job.game:
-        raise HTTPException(404, "Review expired. Choose the game again.")
-    if job.stage != "done":
-        raise HTTPException(409, "Wait for the review to finish.")
-    moments = job.analysis.key_moments
+    if job_id == "example":
+        game, analysis = example()
+        shipped = shipped_tries().get(f"{request.moment}:{request.line.pv[0]}")
+        if shipped:
+            return shipped  # pre-explained, so the example works without an API key
+    else:
+        job = jobs.get(job_id)
+        if not job or not job.analysis or not job.game:
+            raise HTTPException(404, "Review expired. Choose the game again.")
+        if job.stage != "done":
+            raise HTTPException(409, "Wait for the review to finish.")
+        game, analysis = job.game, job.analysis
+    moments = analysis.key_moments
     if request.moment >= len(moments):
         raise HTTPException(404, "No such Key moment.")
     try:
-        sheet = build_try_sheet(job.game, job.analysis.color, moments[request.moment], request.line)
+        sheet = build_try_sheet(game, analysis.color, moments[request.moment], request.line)
     except TryError as exc:
         raise HTTPException(422, str(exc)) from None
     try:
         result = await explain_moment(make_coach(), sheet)
-    except anthropic.APIError:
-        raise HTTPException(502, "Coaching unavailable. Check the API settings.") from None
-    m = sheet.moment
-    return {
-        "moment": request.moment,
-        "move": m.played.move_san,
-        "uci": m.played.move_uci,
-        "classification": m.classification,
-        "before": m.win_before,
-        "after": m.win_after,
-        "line": _line(m.played),
-        "verified": result.verified,
-        "issues": [i.detail for i in result.verification.issues] if result.verification else [],
-        "explanation": result.explanation,
-    }
+    except (anthropic.APIError, TypeError):
+        # TypeError: the client was created without any credentials
+        raise HTTPException(
+            502, "Coaching unavailable for this move. Set ANTHROPIC_API_KEY to explain any move."
+        ) from None
+    return try_response(request.moment, sheet, result)
