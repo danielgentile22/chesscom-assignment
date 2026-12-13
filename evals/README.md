@@ -33,7 +33,7 @@ and `9065078`.
 | | Grounded, run 1 | run 2 | run 3 | Ungrounded, run 1 | run 2 | run 3 |
 |---|---|---|---|---|---|---|
 | Passed every check (quoting the game allowed) | 27/27 | 27/27 | 27/27 | 5/27 (19%) | 11/27 (41%) | 7/27 (26%) |
-| Moves mentioned | 275 | 298 | 324 | 116 | 93 | 113 |
+| Moves mentioned | 275 | 298 | 322 | 116 | 93 | 113 |
 | Invented moves: legal but never graded by the engine | 0 | 0 | 0 | 10 | 2 | 15 |
 | Invented moves: illegal in every position of the moment | 0 | 0 | 0 | 3 | 0 | 2 |
 | Runs of moves spliced from different lines (runs 2 and 3) | | 0 | 0 | | 0 | 0 |
@@ -50,24 +50,32 @@ and `9065078`.
   and of "who stands better" in every run.
 - **What changed between runs** was the grounded prompt only. v2 to v3: facts for every move
   of every engine line instead of just the first two, and the check that a quoted run of
-  moves follows one line in order. v3 to v4: the material at the end of every line, which of
-  the player's attacked pieces a move defends, and a rule that the coach may say a piece
-  attacks or guards something only when a note says so. The baseline was re-sampled each
-  time because the prompt version is part of the cache key.
+  moves follows one line in order. v3 to v4: the material at the end of every line, marked
+  when the line stops in the middle of an exchange, which of the player's attacked pieces a
+  move defends, and rules that the coach may say a piece attacks or guards something only
+  when a note says so, and may not claim a side has no checks or that a reply is forced. The
+  baseline was re-sampled from v2 to v3 because the prompt version is part of the cache key.
+  v4 was revised once during review without changing its label, so run 3's baseline is
+  reused unchanged and only the grounded answers were asked again.
 - **Why v4:** a review of v3's output found prose that passed every check but was wrong. The
   coach applied the material balance after the first reply to the end of a longer line
-  ("you end up a pawn down" where the line ends level), and in the example review it said a
-  bishop on e4 guards a pawn on h3, which it can't. The verifier checks moves, not prose, so
-  neither was caught.
+  ("you end up a pawn down" where the line ends level), counted material in the middle of an
+  exchange, read "no checks in this line" as "no checks available", and in the example
+  review said a bishop on e4 guards a pawn on h3, which it can't. The verifier checks moves,
+  not prose, so none of these was caught.
 
 ## Reading five by hand
 
 [results/hand-check.md](results/hand-check.md) shows five random moments side by side.
 
 - **Grounded explanations matched the engine in all five, in every run.** In run 3 I checked
-  each concrete claim in the five against its Fact sheet: every material count ("you stay
-  up 2 pawns", "you would be 3 pawns down"), attack and defence ("`Nxb4`, which also attacks
-  your pawn on d5", "`Nc2`, which defends the b4 pawn") has a matching line.
+  each concrete claim in the five against its Fact sheet and the board. Every material count
+  ("you finish up 2 pawns", "leaves you down 3 pawns") and every attack and defence
+  ("`e4` Black's pawn also attacks your knight on f3", "`Nc2`, which also defends b4") has a
+  matching note. One claim has no note behind it: "`Bg4` ... pinning the knight on f3" is
+  true on the board, but pins aren't computed, so the rule against unsupported tactical
+  claims is followed well but not perfectly. Phrases such as "your stranded bishop" are
+  interpretation, not facts.
 - **Run 2's prose claims now trace to computed facts.** In run 1 the coach wrote "`Nf2+`
   forks your king and pieces", which was true (I checked it on the board) but not stated
   anywhere in the Fact sheet. In run 2 it wrote "`Nf2+` forks your king and your queen on

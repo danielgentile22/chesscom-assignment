@@ -6,7 +6,7 @@
 |---|---|---|---|
 | Passed every check, quoting the game allowed | 27/27 (100%) | 27/27 (100%) | 7/27 (26%) |
 | Passed the app's own check (Fact sheet moves only) | 27/27 (100%) | 27/27 (100%) | 2/27 (7%) |
-| Moves mentioned | 324 | 324 | 113 |
+| Moves mentioned | 322 | 322 | 113 |
 | Outside the Fact sheet but played in the game (not counted as invented) | 0 | 0 | 32 |
 | Invented, legal but never graded by the engine | 0 | 0 | 15 |
 | Invented, illegal in every position of the moment | 0 | 0 | 2 |

@@ -72,9 +72,9 @@ records why the work is split into narrow calls with a closed list of allowed mo
 - **Facts, not a board.** Models read board diagrams and FEN poorly, so the Fact sheet
   states what code can work out, for every move of every line: "`20. Ne6`: attacks
   Black's queen on d8", "`23. Be4`: defends pieces under attack: White's knight on f3",
-  the material at the end of each line, "the next best move would have left a 50% win
-  chance". The coach may say a piece attacks or guards something only when a note says
-  so. The FEN is included only for reference.
+  the material at the end of each line (marked when the line stops mid-exchange), "the next
+  best move would have left a 50% win chance". The coach may say a piece attacks or guards
+  something only when a note says so. The FEN is included only for reference.
 - **A closed list of moves, kept per line.** The Fact sheet ends with every move the coach
   may mention, and a run of moves must follow one engine line in order, so a move can't be
   borrowed from another line. Moves must be written in backticks so the verifier can find
@@ -113,19 +113,21 @@ The grounded coach is told the verdict and standing, so those two rows are nearl
 guaranteed for it; the meaningful comparison is the invented-move count. Passing the
 verifier doesn't make the prose right either. A review of run 2's output found material
 claims carried past the point the Fact sheet gave them for, and a false "guards" claim.
-That led to the end-of-line material and defence facts described above (run 3). A hand
-check of five run-3 explanations found every concrete claim in its Fact sheet. Method,
-the hand check and caveats are in [evals/README.md](evals/README.md).
+That led to the end-of-line material and defence facts described above (run 3). In a hand
+check of five run-3 explanations, every material count, attack and defence matched a note;
+one true claim (a pin) had no note behind it. Method, the hand check and caveats are in
+[evals/README.md](evals/README.md).
 
 ## Limitations
 
 - **Prose claims aren't checked automatically.** The verifier checks moves, runs of moves,
   the verdict and the standing. Every move in every engine line comes with computed facts
-  (checks, captures, threats, defences, material at the end of the line), so a claim like "`Nf2+` forks your king and queen" can be
-  traced to the Fact sheet, but nothing enforces that. A sentence such as "this weakens the
+  (checks, captures, threats, defences, material at the end of the line), so a claim like
+  "`Nf2+` forks your king and queen" can be traced to the Fact sheet, but nothing enforces that. A sentence such as "this weakens the
   dark squares" has no fact behind it at all.
 - **Only three moments are coached.** A game with more decisive mistakes gets coaching on
-  the three largest; the rest are labelled in the move list but not explained.
+  up to three, chosen by size, with a slot kept for a strong move when the game has one; the
+  rest are labelled in the move list but not explained.
 - **The first pass can miss things.** Moments are chosen from a shallow search; a tactic
   that only shows at depth 18 may never reach the deep pass.
 - **Engine scores vary slightly** between runs, between the browser and native builds, and
@@ -232,7 +234,7 @@ rules library and piece licenses. Font licenses ship in
 
 ## Time spent
 
-About 131 minutes of logged work, against the brief's suggested 4 hours. The per-session log is in [TIMELOG.md](TIMELOG.md).
+About 138 minutes of logged work, against the brief's suggested 4 hours. The per-session log is in [TIMELOG.md](TIMELOG.md).
 
 | Part | Minutes |
 |------|---------|
@@ -241,9 +243,9 @@ About 131 minutes of logged work, against the brief's suggested 4 hours. The per
 | Core build | 18 |
 | Prompt and context engineering | 5 |
 | Frontend | 28 |
-| Testing and evaluation | 20 |
+| Testing and evaluation | 27 |
 | Write-up | 5 |
-| **Total** | 131 |
+| **Total** | 138 |
 
 ## AI usage
 
