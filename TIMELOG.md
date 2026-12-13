@@ -28,20 +28,21 @@ About 4 hours 30 minutes (270 minutes) of work in all. It was done in one sittin
 | 2026-12-13 | 12:31 | 12:36 | 5 | Testing and evaluation | Engine-only middle condition (engine verdict and best line, no Fact sheet) added to the evaluation and run; hand check of its five explanations; write-ups rewritten around three conditions (70 tests passing) |
 | 2026-12-13 | 12:51 | 12:54 | 3 | Write-up | Appended the evaluation follow-up to `transcripts/conversation.md` |
 | 2026-12-13 | 17:00 | 17:05 | 5 | Frontend | Final addition: a second example review (Morphy's Opera Game, reviewed as Morphy), so the finished app can be viewed without an API key in more than one game; engine results from the browser engine, coaching and 6 pre-explained tried moves (all verified, one misleading phrase documented); home page offers both examples; this session appended to the transcript (75 tests passing) |
+| 2026-12-13 | 17:12 | 17:17 | 5 | Setup | Docker option: Dockerfile on the uv image (non-root, no secrets in the image), README run steps, clearer `.env.example`; image checked without a key (both examples, pre-explained moves) and with `--env-file .env` (a new move coached) |
 
 ## Totals by part
 
 | Part | Minutes |
 |------|---------|
-| Setup | 5 |
+| Setup | 10 |
 | Planning | 50 |
 | Core build | 18 |
 | Prompt and context engineering | 5 |
 | Frontend | 33 |
 | Testing and evaluation | 41 |
 | Write-up | 11 |
-| **Logged sessions** | **163** |
+| **Logged sessions** | **168** |
 | Other work between sessions (not split by part) | 112 |
-| **Total work** | **275** |
+| **Total work** | **280** |
 
 The AI agent transcript is exported from the coding session at the end and committed under `transcripts/`: [transcripts/conversation.md](transcripts/conversation.md).

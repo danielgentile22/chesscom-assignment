@@ -8,18 +8,28 @@ explanation before it is shown.
 
 ## Run it
 
-With [uv](https://docs.astral.sh/uv/) installed, from the project root:
+With [uv](https://docs.astral.sh/uv/) installed (it fetches Python itself), from the project
+root:
 
 ```sh
 uv run uvicorn coach.app:app
 ```
 
+Or with Docker, which needs nothing else installed:
+
+```sh
+docker build -t chess-coach .
+docker run --rm -p 8000:8000 chess-coach                    # examples only, no key
+docker run --rm -p 8000:8000 --env-file .env chess-coach    # with your .env, for new coaching
+```
+
 Open [localhost:8000](http://localhost:8000) in a desktop browser and choose one of the two
 example reviews: a 3-minute game between two top players, or Morphy's Opera Game (Paris, 1858),
-reviewed from Morphy's side. The examples need no API key, and there is no frontend build or separate
-engine install: Stockfish 19 lite, the board, pieces and fonts are served locally.
+reviewed from Morphy's side. The examples need no API key, and there is no frontend build or
+separate engine install: Stockfish 19 lite, the board, pieces and fonts are served locally.
 
-For new coaching, copy `.env.example` to `.env`, set `ANTHROPIC_API_KEY` and restart. Enter a
+For new coaching, copy `.env.example` to `.env`, set `ANTHROPIC_API_KEY` and restart (with
+Docker, pass `--env-file .env`; write the key without quotes, since Docker keeps them). Enter a
 public Chess.com username and pick one of the last 20 finished standard games. Coaching sends
 fact sheets to Anthropic and may incur charges. If coaching fails, the replay and engine results
 stay available.
@@ -183,25 +193,25 @@ to the end-of-line material and defence facts above. Method, all runs and caveat
 
 ## Time spent
 
-About 4 hours 35 minutes of work, against the brief's suggested 4 hours. Most of it was done
+About 4 hours 40 minutes of work, against the brief's suggested 4 hours. Most of it was done
 in one sitting on 2026-12-13, from 07:46 to 12:54, a span of about 5 hours 10 minutes that
-includes breaks. A 5-minute final addition at 17:00 added a second example review, so the app
-can be viewed without an API key in more than one game. The logged work sessions add up to 163
-minutes; the other 112 minutes of work fell between them and aren't split by part. The
+includes breaks. Two short final additions followed at 17:00: a second example review, so the
+app can be viewed without an API key in more than one game, and a Docker option for running it.
+The logged work sessions add up to 168 minutes; the other 112 minutes of work fell between them and aren't split by part. The
 per-session log is in [TIMELOG.md](TIMELOG.md).
 
 | Part | Minutes |
 |------|---------|
-| Setup | 5 |
+| Setup | 10 |
 | Planning | 50 |
 | Core build | 18 |
 | Prompt and context engineering | 5 |
 | Frontend | 33 |
 | Testing and evaluation | 41 |
 | Write-up | 11 |
-| **Logged sessions** | **163** |
+| **Logged sessions** | **168** |
 | Other work between sessions (not split by part) | 112 |
-| **Total work** | **275** |
+| **Total work** | **280** |
 
 ## AI usage
 

@@ -1,0 +1,14 @@
+# Secrets and local state never go into the image.
+.env
+.cache
+.venv
+.git
+**/__pycache__
+.pytest_cache
+.ruff_cache
+# Not needed to run the web app.
+docs
+evals
+tests
+transcripts
+*.pdf
