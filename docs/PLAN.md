@@ -30,7 +30,7 @@ Stages pass typed models: `Game`, `KeyMoment`, `FactSheet`, `Explanation`, `Veri
 
 ## Fact sheet contents
 
-Per moment: move number, clock time left, FEN, the move played and the engine's top 3 moves, each with a 4–6-move line, win probability before and after, classification, and computed facts (material balance, pieces left undefended, whether the best move is a check, capture or threat). Per game: ratings, time control, opening, result. No text drawing of the board.
+Per moment: move number, clock time left, FEN, the move played and the engine's top 3 moves, each with a 4–6-move line, win probability before and after, classification, and computed facts (material balance, pieces left undefended, and for every move of every line whether it checks, captures or threatens, with pieces named by colour); allowed moves kept per line. Per game: ratings, time control, opening, result. No text drawing of the board.
 
 ## Running
 

@@ -64,6 +64,32 @@ def mentioned_moves(text: str) -> list[str]:
     return found
 
 
+def mentioned_runs(text: str) -> list[list[str]]:
+    """Runs of two or more moves quoted together: in one pair of backticks, or in backticked
+    pieces separated only by spaces (`Nxe3` `Rxe3`). A comma or a word breaks a run."""
+    runs: list[list[str]] = []
+    current: list[str] = []
+    last_end = None
+    for match in _BACKTICKED.finditer(text):
+        if last_end is not None and text[last_end : match.start()].strip():
+            runs.append(current)
+            current = []
+        current += [m for t in match.group(1).split() if _SAN.match(m := normalize(t))]
+        last_end = match.end()
+    runs.append(current)
+    return [run for run in runs if len(run) >= 2]
+
+
+def follows_a_line(run: list[str], lines: Iterable[list[str]]) -> bool:
+    """True if `run` appears as consecutive moves, in order, within a single line."""
+    n = len(run)
+    for line in lines:
+        moves = [normalize(m) for m in line]
+        if any(moves[i : i + n] == run for i in range(len(moves) - n + 1)):
+            return True
+    return False
+
+
 def _positions(sheet: FactSheet) -> list[chess.Board]:
     """The root position plus every position reached along the Fact sheet's lines."""
     root = chess.Board(sheet.moment.fen_before)
@@ -87,7 +113,8 @@ def _legal_somewhere(move: str, boards: Iterable[chess.Board]) -> bool:
 
 
 def check_moves(text: str, sheets: list[FactSheet]) -> tuple[list[Issue], list[str]]:
-    """Check every move in `text` against the union of the given Fact sheets."""
+    """Check every move in `text` against the given Fact sheets: each move must appear in one of
+    their lines, and each run of moves must follow a single line in order."""
     allowed = {normalize(m) for s in sheets for m in s.allowed_moves}
     boards = [b for s in sheets for b in _positions(s)]
     moves = mentioned_moves(text)
@@ -110,6 +137,18 @@ def check_moves(text: str, sheets: list[FactSheet]) -> tuple[list[Issue], list[s
                     kind=IssueKind.ILLEGAL_MOVE,
                     move=move,
                     detail=f"`{move}` is not a legal move in any position of this moment.",
+                )
+            )
+    lines = [line for s in sheets for line in s.allowed_lines]
+    for run in mentioned_runs(text):
+        if all(m in allowed for m in run) and not follows_a_line(run, lines):
+            quoted = " ".join(run)
+            issues.append(
+                Issue(
+                    kind=IssueKind.WRONG_LINE,
+                    move=quoted,
+                    detail=f"`{quoted}` is not a run of consecutive moves in any one engine line. "
+                    "Quote a line in its exact order, or mention the moves separately.",
                 )
             )
     return issues, moves

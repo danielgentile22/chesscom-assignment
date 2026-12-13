@@ -1,5 +1,12 @@
 from coach.models import Classification, IssueKind, MomentExplanation, Standing
-from coach.verify import expected_standing, mentioned_moves, normalize, verify_explanation
+from coach.verify import (
+    expected_standing,
+    follows_a_line,
+    mentioned_moves,
+    mentioned_runs,
+    normalize,
+    verify_explanation,
+)
 
 
 def test_normalize():
@@ -53,3 +60,24 @@ def test_expected_standing_bands():
     assert expected_standing(75) == Standing.REVIEWED_PLAYER
     assert expected_standing(50) == Standing.BALANCED
     assert expected_standing(20) == Standing.OPPONENT
+
+
+def test_runs_of_moves():
+    text = "After `Nxf7 Qxg2` and `Rf1` `Qxe4+`, compare `Bxf7+`, `Ke7`."
+    assert mentioned_runs(text) == [["Nxf7", "Qxg2"], ["Rf1", "Qxe4"]]
+
+
+def test_a_run_must_follow_one_line_in_order():
+    lines = [["Nxf7", "Qxg2", "Rf1", "Qxe4+"], ["Bxf7+", "Ke7", "O-O"]]
+    assert follows_a_line(["Qxg2", "Rf1"], lines)
+    assert not follows_a_line(["Rf1", "Qxg2"], lines)  # wrong order
+    assert not follows_a_line(["Nxf7", "Rf1"], lines)  # skips a move
+    assert not follows_a_line(["Qxg2", "Ke7"], lines)  # mixes two lines
+
+
+def test_moves_mixed_across_lines_are_flagged(trap_sheet):
+    # every move is in the fact sheet, but the run splices the two lines together
+    v = verify_explanation(_explanation("Then `Bxf7+ Qxg2 O-O` follows."), trap_sheet)
+    assert [i.kind for i in v.issues] == [IssueKind.WRONG_LINE]
+    ok = verify_explanation(_explanation("Then `Bxf7+ Ke7 O-O` follows."), trap_sheet)
+    assert ok.ok

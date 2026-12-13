@@ -112,3 +112,10 @@ def test_summary_uses_only_verified_moments_and_rejects_moves(trap_sheet, tmp_pa
     coach, client = _coach([BAD, BAD], tmp_path / "other")
     unverified = asyncio.run(explain_moment(coach, trap_sheet))
     assert asyncio.run(summarize(coach, [unverified])) is None
+
+
+def test_fact_sheet_render_has_a_note_for_every_tactical_move(trap_sheet):
+    text = render_fact_sheet(trap_sheet)
+    assert "    - `5. Nxf7`: captures Black's pawn on f7" in text
+    assert "    - `5... Qxg2`: captures White's pawn on g2" in text
+    assert "    - `6... Qxe4+`: check; captures White's pawn on e4" in text

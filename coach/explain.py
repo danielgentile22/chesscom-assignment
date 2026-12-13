@@ -26,11 +26,12 @@ from coach.models import (
     KeyMoment,
     LineFacts,
     MomentExplanation,
+    MoveFacts,
     ReviewedMoment,
 )
 from coach.verify import expected_standing, feedback, mentioned_moves, verify_explanation
 
-PROMPT_VERSION = "v2"
+PROMPT_VERSION = "v3"
 DEFAULT_MODEL = "claude-opus-5-5"
 EFFORT = "medium"
 MAX_TOKENS = 16000
@@ -55,7 +56,8 @@ Rules:
 1. Ground every statement in the fact sheet. Moves, lines, numbers and tactical facts come \
 only from it. If the fact sheet doesn't support a claim, leave the claim out.
 2. Mention only moves listed under ALLOWED MOVES, and write every move in backticks, like \
-`Nxe5`. Name squares and pieces in plain words ("the knight on f3"), never in backticks.
+`Nxe5`. Name squares and pieces in plain words ("the knight on f3"), never in backticks. \
+When you quote several moves in a row, they must follow one engine line in its exact order.
 3. verdict must be exactly the engine verdict in the fact sheet, and standing_after exactly \
 the standing it gives.
 4. Explain why, using the engine lines: what the opponent's best reply does after the move \
@@ -120,37 +122,49 @@ def _material(diff: int, name: str) -> str:
     return f"{name} {'up' if diff > 0 else 'down'} {abs(diff)} {word} of material"
 
 
-def numbered_line(moment: KeyMoment, line: EngineLine) -> str:
-    """`18. Nce2 exf5 19. exf5 Ne5` with correct move numbers for either side."""
+def move_labels(moment: KeyMoment, line: EngineLine) -> list[str]:
+    """Each move with its number: ['18. Nce2', '18... exf5', '19. exf5', ...]."""
     number = moment.move_number
-    parts: list[str] = []
+    labels: list[str] = []
     white_to_move = moment.color == Color.WHITE
-    for i, san in enumerate(line.pv_san):
-        if white_to_move:
-            parts.append(f"{number}. {san}")
-        else:
-            parts.append(f"{number}... {san}" if i == 0 else san)
+    for san in line.pv_san:
+        labels.append(f"{number}. {san}" if white_to_move else f"{number}... {san}")
+        if not white_to_move:
             number += 1
         white_to_move = not white_to_move
-    return " ".join(parts)
+    return labels
 
 
-def _line_facts(f: LineFacts) -> str:
+def numbered_line(moment: KeyMoment, line: EngineLine) -> str:
+    """`18. Nce2 exf5 19. exf5 Ne5` with correct move numbers for either side."""
+    labels = move_labels(moment, line)
+    # after the first move, Black's moves drop their "12..." prefix
+    rest = [label.split(" ", 1)[1] if "..." in label else label for label in labels[1:]]
+    return " ".join(labels[:1] + rest)
+
+
+def _move_note(f: MoveFacts) -> str | None:
     notes = []
     if f.is_mate:
         notes.append("checkmate")
     elif f.is_check:
         notes.append("check")
     if f.captured:
-        notes.append(f"captures a {f.captured}")
+        notes.append(f"captures {f.captured}")
     if f.threatens:
-        notes.append("attacks the " + ", the ".join(f.threatens))
-    if f.reply_san:
-        reply = f"best reply `{f.reply_san}`"
-        if f.reply_captured:
-            reply += f" captures a {f.reply_captured}"
-        notes.append(reply)
-    return "; ".join(notes) if notes else "quiet move"
+        notes.append("attacks " + ", ".join(f.threatens))
+    return "; ".join(notes) if notes else None
+
+
+def _line_block(m: KeyMoment, title: str, line: EngineLine, facts: LineFacts) -> list[str]:
+    """One engine line, then a note for every move in it that checks, captures or threatens."""
+    out = [f"- {title}: `{numbered_line(m, line)}` -> win chance {line.win_pct:.0f}%"]
+    notes = [
+        f"    - `{label}`: {note}"
+        for label, f in zip(move_labels(m, line), facts.moves, strict=True)
+        if (note := _move_note(f))
+    ]
+    return out + (notes or ["    - no checks, captures or threats in this line"])
 
 
 def render_fact_sheet(sheet: FactSheet) -> str:
@@ -191,18 +205,16 @@ def render_fact_sheet(sheet: FactSheet) -> str:
             f"{m.best_lines[1].win_pct:.0f}% win chance"
         )
 
-    out += ["", "ENGINE LINES (each starts with the candidate move, then best play by both sides)"]
+    out += [
+        "",
+        "ENGINE LINES (each starts with the candidate move, then best play by both sides; "
+        "the notes under a line are computed facts about its moves)",
+    ]
     if all(line.move_uci != m.played.move_uci for line in m.best_lines):
-        out.append(
-            f"- Move played: `{numbered_line(m, m.played)}` -> win chance "
-            f"{m.played.win_pct:.0f}%; {_line_facts(sheet.played_facts)}"
-        )
+        out += _line_block(m, "Move played", m.played, sheet.played_facts)
     for rank, (line, facts) in enumerate(zip(m.best_lines, sheet.best_facts, strict=True), 1):
         same = " (the move played)" if line.move_uci == m.played.move_uci else ""
-        out.append(
-            f"- Engine choice {rank}{same}: `{numbered_line(m, line)}` -> win chance "
-            f"{line.win_pct:.0f}%; {_line_facts(facts)}"
-        )
+        out += _line_block(m, f"Engine choice {rank}{same}", line, facts)
 
     out += ["", "PIECES LEFT IN DANGER BY THE MOVE PLAYED"]
     if sheet.pieces_in_danger:
@@ -211,7 +223,11 @@ def render_fact_sheet(sheet: FactSheet) -> str:
     else:
         out.append("- none")
 
-    out += ["", "ALLOWED MOVES (the only moves you may mention)"]
+    out += [
+        "",
+        "ALLOWED MOVES (the only moves you may mention; a run of several moves must follow "
+        "one line above in order)",
+    ]
     out.append(", ".join(f"`{s}`" for s in sheet.allowed_moves))
     return "\n".join(out)
 

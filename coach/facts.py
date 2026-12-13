@@ -16,6 +16,7 @@ from coach.models import (
     GameAnalysis,
     KeyMoment,
     LineFacts,
+    MoveFacts,
     PieceNote,
 )
 
@@ -38,10 +39,13 @@ _DRAW_RESULTS = {
 }
 
 
-def describe(board: chess.Board, square: chess.Square) -> str:
+def describe(board: chess.Board, square: chess.Square, with_color: bool = False) -> str:
     piece = board.piece_at(square)
     name = chess.piece_name(piece.piece_type) if piece else "empty square"
-    return f"{name} on {chess.square_name(square)}"
+    owner = ""
+    if piece and with_color:
+        owner = "White's " if piece.color == chess.WHITE else "Black's "
+    return f"{owner}{name} on {chess.square_name(square)}"
 
 
 def material(board: chess.Board, color: chess.Color) -> int:
@@ -75,19 +79,16 @@ def pieces_in_danger(board: chess.Board, color: chess.Color) -> list[PieceNote]:
     return notes
 
 
-def _captured(board: chess.Board, move: chess.Move) -> str | None:
-    if not board.is_capture(move):
-        return None
-    if board.is_en_passant(move):
-        return "pawn"
-    piece = board.piece_at(move.to_square)
-    return chess.piece_name(piece.piece_type) if piece else None
-
-
-def line_facts(board: chess.Board, line: EngineLine) -> LineFacts:
-    """Facts about one candidate move played from `board`."""
-    move = board.parse_san(line.move_san)
+def move_facts(board: chess.Board, move: chess.Move, me: chess.Color) -> MoveFacts:
+    """Facts about `move` played from `board`; pieces are named with their colour."""
     mover = board.turn
+    captured = None
+    if board.is_capture(move):
+        if board.is_en_passant(move):
+            side = "White's" if mover == chess.BLACK else "Black's"
+            captured = f"{side} pawn"
+        else:
+            captured = describe(board, move.to_square, with_color=True)
     after = board.copy()
     after.push(move)
 
@@ -99,21 +100,26 @@ def line_facts(board: chess.Board, line: EngineLine) -> LineFacts:
             continue
         loose = not after.attackers(not mover, square)
         if loose or PIECE_VALUES[target.piece_type] > moved_value:
-            threatens.append(describe(after, square))
-
-    reply_san = line.pv_san[1] if len(line.pv_san) > 1 else None
-    reply = after.parse_san(reply_san) if reply_san else None
-    return LineFacts(
-        move_san=line.move_san,
+            threatens.append(describe(after, square, with_color=True))
+    return MoveFacts(
+        san=board.san(move),
+        by_reviewed_player=mover == me,
         is_check=board.gives_check(move),
-        is_capture=board.is_capture(move),
-        captured=_captured(board, move),
         is_mate=after.is_checkmate(),
+        captured=captured,
         threatens=threatens,
-        reply_san=reply_san,
-        reply_is_capture=bool(reply and after.is_capture(reply)),
-        reply_captured=_captured(after, reply) if reply else None,
     )
+
+
+def line_facts(board: chess.Board, line: EngineLine, me: chess.Color) -> LineFacts:
+    """Facts about every move of `line`, played from `board`."""
+    walk = board.copy()
+    moves = []
+    for san in line.pv_san:
+        move = walk.parse_san(san)
+        moves.append(move_facts(walk, move, me))
+        walk.push(move)
+    return LineFacts(move_san=line.move_san, moves=moves)
 
 
 def outcome(game: Game, color: Color) -> str:
@@ -136,11 +142,11 @@ def build_fact_sheet(game: Game, color: Color, moment: KeyMoment) -> FactSheet:
     if len(moment.played.pv_san) > 1:
         after_reply.push_san(moment.played.pv_san[1])
 
-    allowed: list[str] = []
+    allowed_lines: list[list[str]] = []
     for line in [moment.played, *moment.best_lines]:
-        for san in line.pv_san:
-            if san not in allowed:
-                allowed.append(san)
+        if line.pv_san not in allowed_lines:
+            allowed_lines.append(list(line.pv_san))
+    allowed = list(dict.fromkeys(san for line in allowed_lines for san in line))
 
     return FactSheet(
         game_id=game.id,
@@ -159,9 +165,10 @@ def build_fact_sheet(game: Game, color: Color, moment: KeyMoment) -> FactSheet:
         material_before=material(board, me),
         material_after_line=material(after_reply, me),
         pieces_in_danger=pieces_in_danger(after_move, me),
-        played_facts=line_facts(board, moment.played),
-        best_facts=[line_facts(board, line) for line in moment.best_lines],
+        played_facts=line_facts(board, moment.played, me),
+        best_facts=[line_facts(board, line, me) for line in moment.best_lines],
         allowed_moves=allowed,
+        allowed_lines=allowed_lines,
     )
 
 

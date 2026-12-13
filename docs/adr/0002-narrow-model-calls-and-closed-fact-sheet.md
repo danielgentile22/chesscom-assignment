@@ -1,6 +1,6 @@
 # Narrow model calls, checked by code against a closed fact sheet
 
-The coach is a pipeline of single-purpose model calls (one **Explain** call per **Key moment**, then one **Summarize** call over the checked explanations) instead of one call that writes the whole **Game review**. Between them, a deterministic verifier checks every move an explanation mentions: it must be legal in its position and appear in that moment's **Fact sheet**, and the explanation's verdict must match the **Engine evaluation**. A failure gets one retry with the verifier's complaint; a second failure is shown as an **Unverified explanation**. We chose this so every step's output can be inspected, evaluated and fixed on its own, and so the summary can only build on verified text.
+The coach is a pipeline of single-purpose model calls (one **Explain** call per **Key moment**, then one **Summarize** call over the checked explanations) instead of one call that writes the whole **Game review**. Between them, a deterministic verifier checks every move an explanation mentions: it must be legal in its position and appear in that moment's **Fact sheet**, a run of moves must follow one of its lines in order, and the explanation's verdict must match the **Engine evaluation**. A failure gets one retry with the verifier's complaint; a second failure is shown as an **Unverified explanation**. We chose this so every step's output can be inspected, evaluated and fixed on its own, and so the summary can only build on verified text.
 
 ## Considered Options
 

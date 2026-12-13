@@ -118,20 +118,23 @@ class PieceNote(BaseModel):
     attackers: list[str]  # e.g. ["bishop on b7"]
 
 
+class MoveFacts(BaseModel):
+    """Facts computed in code about one move inside an engine line."""
+
+    san: str
+    by_reviewed_player: bool
+    is_check: bool
+    is_mate: bool
+    captured: str | None  # e.g. "Black's knight on d4"
+    # pieces of the other side the moved piece now attacks that are undefended or worth more
+    threatens: list[str]  # e.g. ["Black's queen on d8"]
+
+
 class LineFacts(BaseModel):
-    """Facts computed in code about one candidate move."""
+    """Facts about every move of one engine line; moves[0] is the candidate move itself."""
 
     move_san: str
-    is_check: bool
-    is_capture: bool
-    captured: str | None
-    is_mate: bool
-    threatens: list[
-        str
-    ]  # opponent pieces newly attacked by the moved piece that are loose or worth more
-    reply_san: str | None  # engine's best reply, if the line has one
-    reply_is_capture: bool
-    reply_captured: str | None
+    moves: list[MoveFacts]
 
 
 class FactSheet(BaseModel):
@@ -161,6 +164,8 @@ class FactSheet(BaseModel):
     played_facts: LineFacts
     best_facts: list[LineFacts]
     allowed_moves: list[str]  # every SAN move appearing in this sheet's lines
+    # each line as a sequence: a run of moves the coach quotes must follow one of them in order
+    allowed_lines: list[list[str]]
 
 
 # ---------------------------------------------------------------- explain and verify
@@ -190,6 +195,7 @@ class IssueKind(StrEnum):
     UNLISTED_MOVE = "unlisted_move"  # legal, but not among the Fact sheet's moves
     WRONG_VERDICT = "wrong_verdict"
     WRONG_STANDING = "wrong_standing"
+    WRONG_LINE = "wrong_line"  # a run of moves that doesn't follow any single line in order
 
 
 class Issue(BaseModel):

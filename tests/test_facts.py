@@ -18,8 +18,8 @@ def test_pieces_in_danger():
     assert notes[0].attackers == ["pawn on d6"]
 
 
-def test_line_facts_threat_and_reply():
-    # Rh8 attacks the loose a8 rook, but the reply Rxh8 takes the rook
+def test_every_move_of_a_line_gets_facts():
+    # Rh8 attacks Black's loose a8 rook, then Black's reply Rxh8 takes White's rook
     board = chess.Board("r7/4k3/8/8/8/8/8/4K2R w - - 0 1")
     line = EngineLine(
         move_san="Rh8",
@@ -29,28 +29,50 @@ def test_line_facts_threat_and_reply():
         mate_in=None,
         pv_san=["Rh8", "Rxh8"],
     )
-    facts = line_facts(board, line)
-    assert not facts.is_check and not facts.is_capture and not facts.is_mate
-    assert facts.threatens == ["rook on a8"]
-    assert facts.reply_san == "Rxh8"
-    assert facts.reply_is_capture and facts.reply_captured == "rook"
+    first, reply = line_facts(board, line, chess.WHITE).moves
+    assert first.by_reviewed_player and not first.is_check and first.captured is None
+    assert first.threatens == ["Black's rook on a8"]
+    assert not reply.by_reviewed_player
+    assert reply.captured == "White's rook on h8"
 
 
-def test_mate_and_capture_detected():
+def test_threats_deep_inside_a_line_are_found():
+    # the third move of the line, Nc7+, forks Black's king and the rook on a8
+    board = chess.Board("r3k3/8/8/8/8/8/8/1N2K3 w - - 0 1")
+    line = EngineLine(
+        move_san="Nc3",
+        move_uci="b1c3",
+        win_pct=90,
+        score_cp=500,
+        mate_in=None,
+        pv_san=["Nc3", "Kd8", "Nb5", "Ke8", "Nc7+"],
+    )
+    last = line_facts(board, line, chess.WHITE).moves[-1]
+    assert last.is_check and last.threatens == ["Black's rook on a8"]
+
+
+def test_mate_detected():
     board = chess.Board("6k1/5ppp/8/8/8/8/8/3QK3 w - - 0 1")
     line = EngineLine(
-        move_san="Qd8#", move_uci="d1d8", win_pct=100, score_cp=None, mate_in=1, pv_san=["Qd8#"]
+        move_san="Qd8#",
+        move_uci="d1d8",
+        win_pct=100,
+        score_cp=None,
+        mate_in=1,
+        pv_san=["Qd8#"],
     )
-    assert line_facts(board, line).is_mate
+    assert line_facts(board, line, chess.WHITE).moves[0].is_mate
 
 
-def test_fact_sheet_lists_every_move_it_mentions(trap_sheet):
+def test_fact_sheet_keeps_each_line_separately(trap_sheet):
     sheet = trap_sheet
     assert sheet.reviewed_player == "trapped" and sheet.opponent == "trapper"
     assert sheet.reviewed_player_outcome == "lost"
+    assert sheet.allowed_lines == [["Nxf7", "Qxg2", "Rf1", "Qxe4+"], ["Bxf7+", "Ke7", "O-O"]]
     assert set(sheet.allowed_moves) == {"Nxf7", "Qxg2", "Rf1", "Qxe4+", "Bxf7+", "Ke7", "O-O"}
-    assert sheet.played_facts.is_capture and sheet.played_facts.captured == "pawn"
-    assert sheet.played_facts.reply_san == "Qxg2" and sheet.played_facts.reply_captured == "pawn"
+    played, reply = sheet.played_facts.moves[:2]
+    assert played.captured == "Black's pawn on f7"
+    assert reply.captured == "White's pawn on g2"
 
 
 def test_outcome(trap_game):
