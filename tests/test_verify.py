@@ -65,6 +65,8 @@ def test_expected_standing_bands():
 def test_runs_of_moves():
     text = "After `Nxf7 Qxg2` and `Rf1` `Qxe4+`, compare `Bxf7+`, `Ke7`."
     assert mentioned_runs(text) == [["Nxf7", "Qxg2"], ["Rf1", "Qxe4"]]
+    # explanation fields are joined by new lines; a move ending one field doesn't run on
+    assert mentioned_runs("Why `Nxf7`\n`Qxg2` wins") == []
 
 
 def test_a_run_must_follow_one_line_in_order():

@@ -66,12 +66,14 @@ def mentioned_moves(text: str) -> list[str]:
 
 def mentioned_runs(text: str) -> list[list[str]]:
     """Runs of two or more moves quoted together: in one pair of backticks, or in backticked
-    pieces separated only by spaces (`Nxe3` `Rxe3`). A comma or a word breaks a run."""
+    pieces separated only by spaces (`Nxe3` `Rxe3`). A comma, a word or a new line breaks a
+    run."""
     runs: list[list[str]] = []
     current: list[str] = []
     last_end = None
     for match in _BACKTICKED.finditer(text):
-        if last_end is not None and text[last_end : match.start()].strip():
+        gap = text[last_end : match.start()] if last_end is not None else ""
+        if gap.strip() or "\n" in gap:
             runs.append(current)
             current = []
         current += [m for t in match.group(1).split() if _SAN.match(m := normalize(t))]
