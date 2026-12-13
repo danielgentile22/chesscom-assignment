@@ -138,6 +138,9 @@ class LineFacts(BaseModel):
     move_san: str
     moves: list[MoveFacts]
     material_end: int = 0  # Reviewed player minus opponent, in pawns, after the whole line
+    # the line ends on a capture the other side can take back at once, e.g. "White can
+    # recapture on c3", so material_end is a count in the middle of an exchange
+    open_capture: str | None = None
 
 
 class FactSheet(BaseModel):

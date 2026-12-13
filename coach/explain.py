@@ -57,7 +57,10 @@ Rules:
 only from it. If the fact sheet doesn't support a claim, leave the claim out. Say that a piece \
 attacks, defends or guards something only when a note in the fact sheet says so. A material \
 balance applies only at the point the fact sheet gives it for: after the opponent's reply, or \
-at the end of a line.
+at the end of a line. When a line stops in the middle of an exchange, don't present its \
+material as the final result. Notes describe the moves of each line, not every move \
+available: never say a side has no checks or captures, or that a reply is forced, unless the \
+fact sheet says so.
 2. Mention only moves listed under ALLOWED MOVES, and write every move in backticks, like \
 `Nxe5`. Name squares and pieces in plain words ("the knight on f3"), never in backticks. \
 When you quote several moves in a row, they must follow one engine line in its exact order.
@@ -164,16 +167,21 @@ def _move_note(f: MoveFacts) -> str | None:
 def _line_block(m: KeyMoment, me: str, title: str, line: EngineLine, facts: LineFacts) -> list[str]:
     """One engine line, then a note for every move in it that checks, captures, threatens or
     defends."""
+    material = _material(facts.material_end, me)
+    if facts.open_capture:
+        material += f" (the line stops mid-exchange: {facts.open_capture})"
     out = [
         f"- {title}: `{numbered_line(m, line)}` -> win chance {line.win_pct:.0f}%; "
-        f"material at the end of the line: {_material(facts.material_end, me)}"
+        f"material at the end of the line: {material}"
     ]
     notes = [
         f"    - `{label}`: {note}"
         for label, f in zip(move_labels(m, line), facts.moves, strict=True)
         if (note := _move_note(f))
     ]
-    return out + (notes or ["    - no checks, captures, threats or defences in this line"])
+    return out + (
+        notes or ["    - none of this line's moves checks, captures, threatens or defends"]
+    )
 
 
 def _subject(sheet: FactSheet) -> list[str]:

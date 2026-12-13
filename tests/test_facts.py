@@ -78,3 +78,17 @@ def test_fact_sheet_keeps_each_line_separately(trap_sheet):
 def test_outcome(trap_game):
     assert outcome(trap_game, Color.WHITE) == "lost"
     assert outcome(trap_game, Color.BLACK) == "won"
+
+
+def test_a_line_that_stops_mid_exchange_is_marked():
+    line = EngineLine(
+        move_san="e4",
+        move_uci="e2e4",
+        win_pct=50,
+        score_cp=30,
+        mate_in=None,
+        pv_san=["e4", "d5", "exd5"],
+    )
+    facts = line_facts(chess.Board(), line, chess.WHITE)
+    assert facts.material_end == 1
+    assert facts.open_capture == "Black can recapture on d5"

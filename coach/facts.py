@@ -128,7 +128,18 @@ def line_facts(board: chess.Board, line: EngineLine, me: chess.Color) -> LineFac
         move = walk.parse_san(san)
         moves.append(move_facts(walk, move, me))
         walk.push(move)
-    return LineFacts(move_san=line.move_san, moves=moves, material_end=material(walk, me))
+    open_capture = None
+    if moves and moves[-1].captured:
+        square = walk.peek().to_square
+        if any(m.to_square == square for m in walk.generate_legal_captures()):
+            side = "White" if walk.turn == chess.WHITE else "Black"
+            open_capture = f"{side} can recapture on {chess.square_name(square)}"
+    return LineFacts(
+        move_san=line.move_san,
+        moves=moves,
+        material_end=material(walk, me),
+        open_capture=open_capture,
+    )
 
 
 def outcome(game: Game, color: Color) -> str:
