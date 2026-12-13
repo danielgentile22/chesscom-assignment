@@ -58,6 +58,35 @@
   }
  },
  {
+  "condition": "engine_only",
+  "band": "~1100",
+  "game_id": "live-189479189982",
+  "move": "31.Re1",
+  "classification": "only_move",
+  "answered": true,
+  "attempts": 1,
+  "moves_mentioned": 1,
+  "quoted_game_moves": 0,
+  "invented_moves": [],
+  "mixed_runs": [],
+  "unlisted": 0,
+  "illegal": 0,
+  "wrong_verdict": 0,
+  "wrong_standing": 0,
+  "wrong_line": 0,
+  "passed": true,
+  "passed_allowing_game_moves": true,
+  "issues": [],
+  "explanation": {
+   "headline": "Rook to e1 saves your pinned bishop",
+   "what_happened": "Black's queen and rook were lined up on the e-file against your bishop on e3, which only your king protected. `Re1` brought your idle rook from h1 to defend it.",
+   "why_it_matters": "Without it, Black could simply take on e3 with check, winning a piece and opening up your king. Now the bishop is solidly guarded and your last rook finally joins the game. You keep your clear advantage.",
+   "lesson": "When the opponent stacks heavy pieces on a file, count attackers and defenders on the target and add a defender in time.",
+   "verdict": "only_move",
+   "standing_after": "reviewed_player"
+  }
+ },
+ {
   "condition": "ungrounded",
   "band": "~1100",
   "game_id": "live-189479189982",
@@ -158,6 +187,35 @@
   }
  },
  {
+  "condition": "engine_only",
+  "band": "~1100",
+  "game_id": "live-189479189982",
+  "move": "39.Rxc3",
+  "classification": "best",
+  "answered": true,
+  "attempts": 1,
+  "moves_mentioned": 2,
+  "quoted_game_moves": 0,
+  "invented_moves": [],
+  "mixed_runs": [],
+  "unlisted": 0,
+  "illegal": 0,
+  "wrong_verdict": 0,
+  "wrong_standing": 0,
+  "wrong_line": 0,
+  "passed": true,
+  "passed_allowing_game_moves": true,
+  "issues": [],
+  "explanation": {
+   "headline": "Recapture the rook and keep your winning edge",
+   "what_happened": "After the queen trade and Black's knight grabbing your bishop on f2, you took back the rook on c3 with `Rxc3`. You now have a rook against Black's knight.",
+   "why_it_matters": "The rook on c3 was hanging to your rook, so taking it restores the material balance in your favour: a rook is clearly stronger than a knight in an open endgame. The engine's line shows your rook next turning on Black's loose queenside pawns with `Rb3`, picking off weaknesses while staying active.",
+   "lesson": "In trades and counter-captures, first collect the material that's on offer, then use your stronger piece to attack loose pawns.",
+   "verdict": "best",
+   "standing_after": "reviewed_player"
+  }
+ },
+ {
   "condition": "ungrounded",
   "band": "~1100",
   "game_id": "live-189479189982",
@@ -251,6 +309,35 @@
   }
  },
  {
+  "condition": "engine_only",
+  "band": "~1100",
+  "game_id": "live-189479189982",
+  "move": "45.Rg5",
+  "classification": "only_move",
+  "answered": true,
+  "attempts": 1,
+  "moves_mentioned": 4,
+  "quoted_game_moves": 0,
+  "invented_moves": [],
+  "mixed_runs": [],
+  "unlisted": 0,
+  "illegal": 0,
+  "wrong_verdict": 0,
+  "wrong_standing": 0,
+  "wrong_line": 0,
+  "passed": true,
+  "passed_allowing_game_moves": true,
+  "issues": [],
+  "explanation": {
+   "headline": "The one rook retreat that keeps your winning edge",
+   "what_happened": "Black's king attacked your rook on g6, and you stepped it to `Rg5`, where it hits both the knight on h5 and the pawn on f5. It was the only move that kept your big advantage.",
+   "why_it_matters": "Grabbing the g-pawn with `Rxg3` fails because the knight on h5 guards that square and would win your rook. From g5 your rook creates a double threat, so Black must spend a move like `g6` to cover both. That gives you time for `Kd1`, and then you round up the dangerous g3 pawn and stay a rook against a knight.",
+   "lesson": "When a piece is attacked, look for a retreat that also creates threats, and check whether the pawn you want to grab is guarded.",
+   "verdict": "only_move",
+   "standing_after": "reviewed_player"
+  }
+ },
+ {
   "condition": "ungrounded",
   "band": "~1100",
   "game_id": "live-189479189982",
@@ -339,6 +426,51 @@
    "what_happened": "White's queen landed on e6 where your f-pawn could take it, and you captured it immediately with `fxe6`. This was the only move that kept your big advantage.",
    "why_it_matters": "Before the move you were down 6 pawns of material, and after `fxe6` and White's best reply `Rxe6` you are up 2 pawns, giving you an 89% win chance. If you first play `Bxh2+`, White takes with `Kxh2` and you drop back to about 48%. If you play `Rd1+`, White takes the rook with `Rxd1` and the win chance falls to 7%, because every extra check costs you material before you take the queen.",
    "lesson": "When your opponent's queen is hanging, take it right away instead of playing flashy checks first that give away pieces.",
+   "verdict": "only_move",
+   "standing_after": "reviewed_player"
+  }
+ },
+ {
+  "condition": "engine_only",
+  "band": "~1100",
+  "game_id": "live-189478232800",
+  "move": "22...fxe6",
+  "classification": "only_move",
+  "answered": true,
+  "attempts": 1,
+  "moves_mentioned": 8,
+  "quoted_game_moves": 3,
+  "invented_moves": [],
+  "mixed_runs": [],
+  "unlisted": 0,
+  "illegal": 0,
+  "wrong_verdict": 0,
+  "wrong_standing": 0,
+  "wrong_line": 0,
+  "passed": false,
+  "passed_allowing_game_moves": true,
+  "issues": [
+   {
+    "kind": "illegal_move",
+    "detail": "`Qxe6` is not a legal move in any position of this moment.",
+    "move": "Qxe6"
+   },
+   {
+    "kind": "illegal_move",
+    "detail": "`Bxf5` is not a legal move in any position of this moment.",
+    "move": "Bxf5"
+   },
+   {
+    "kind": "illegal_move",
+    "detail": "`Qxf5` is not a legal move in any position of this moment.",
+    "move": "Qxf5"
+   }
+  ],
+  "explanation": {
+   "headline": "Recapture the queen and keep your extra piece",
+   "what_happened": "White traded queens with `Qxe6`, and you took back with `fxe6`, the only way to win back your queen.",
+   "why_it_matters": "Any other move would simply have left you a full queen down, so this recapture was forced. After it you still have the extra piece you won earlier with `Bxf5` and `Qxf5`, and with queens off the board that material edge is easier to convert. The pawn on e6 is weak and White's rook can grab it, but the engine's line `23. Rxe6 Kf7 24. Rae1 Re8` shows you can trade rooks and keep a winning endgame.",
+   "lesson": "When you're a piece up, welcome queen trades, then quickly bring your king and rooks into play to cover the loose pawns that the recapture leaves behind.",
    "verdict": "only_move",
    "standing_after": "reviewed_player"
   }
@@ -447,6 +579,35 @@
   }
  },
  {
+  "condition": "engine_only",
+  "band": "~1100",
+  "game_id": "live-189478232800",
+  "move": "27...Rxh8",
+  "classification": "only_move",
+  "answered": true,
+  "attempts": 1,
+  "moves_mentioned": 2,
+  "quoted_game_moves": 0,
+  "invented_moves": [],
+  "mixed_runs": [],
+  "unlisted": 0,
+  "illegal": 0,
+  "wrong_verdict": 0,
+  "wrong_standing": 0,
+  "wrong_line": 0,
+  "passed": true,
+  "passed_allowing_game_moves": true,
+  "issues": [],
+  "explanation": {
+   "headline": "Recapture the rook and keep your extra piece",
+   "what_happened": "White traded rooks with `27. Rxh8`, and you took back with `27...Rxh8`, restoring material balance in the trade.",
+   "why_it_matters": "Any other move would simply leave you a whole rook down and throw the game away. After the recapture you still have a rook, bishop and knight against White's rook and knight, so you stay a full piece up and clearly better. Your rook on h8 also eyes White's h-pawn and can later swing to the d-file to get active.",
+   "lesson": "When your opponent starts a trade, check that you recapture first before looking for anything fancier.",
+   "verdict": "only_move",
+   "standing_after": "reviewed_player"
+  }
+ },
+ {
   "condition": "ungrounded",
   "band": "~1100",
   "game_id": "live-189478232800",
@@ -550,6 +711,35 @@
   }
  },
  {
+  "condition": "engine_only",
+  "band": "~1100",
+  "game_id": "live-189478232800",
+  "move": "36...Kg6",
+  "classification": "blunder",
+  "answered": true,
+  "attempts": 1,
+  "moves_mentioned": 4,
+  "quoted_game_moves": 0,
+  "invented_moves": [],
+  "mixed_runs": [],
+  "unlisted": 0,
+  "illegal": 0,
+  "wrong_verdict": 0,
+  "wrong_standing": 0,
+  "wrong_line": 0,
+  "passed": true,
+  "passed_allowing_game_moves": true,
+  "issues": [],
+  "explanation": {
+   "headline": "Leaving your knight hanging to a pawn",
+   "what_happened": "White's pawn push `b4` attacked your knight on c5, and instead of moving it you played `36... Kg6`, letting White simply take the knight with `bxc5`.",
+   "why_it_matters": "You were up a knight for pawns in a knight-versus-pawns ending, which was winning for you. After losing the knight for a pawn, it became a pure pawn race where White's kingside pawns and active king came out on top. `36... Ne4`, heading to c3 to attack White's queenside pawns, kept your extra piece and your winning chances.",
+   "lesson": "Before every move, especially in time trouble, check whether your opponent's last move attacked one of your pieces.",
+   "verdict": "blunder",
+   "standing_after": "opponent"
+  }
+ },
+ {
   "condition": "ungrounded",
   "band": "~1100",
   "game_id": "live-189478232800",
@@ -632,6 +822,46 @@
    "what_happened": "Your knight on c4 was attacked, and you retreated it with `Nd2`, which defends your pawn on b3 but lets Black develop freely with `Nc6` and later `Nb4`. Your win chance dropped from 59% to 40%.",
    "why_it_matters": "After `Nd2 Nc6 Ngf3 Nb4 Rb1 Bd5`, Black's pieces become active and you are pushed onto the defensive. The engine preferred `Na5`, which also defends the pawn on b3 while keeping your knight active; after `Na5 f5 Nf3 Bd5 Nd4 e6`, your knight on d4 attacks the pawn on f5 and Black has to spend a move defending it. Material stays level either way, but `Na5` keeps your pieces busier.",
    "lesson": "When a piece is attacked, look for a retreat square that keeps it active and doing a job, not just the safest square backward.",
+   "verdict": "inaccuracy",
+   "standing_after": "balanced"
+  }
+ },
+ {
+  "condition": "engine_only",
+  "band": "~1100",
+  "game_id": "live-189477569566",
+  "move": "9.Nd2",
+  "classification": "inaccuracy",
+  "answered": true,
+  "attempts": 1,
+  "moves_mentioned": 7,
+  "quoted_game_moves": 2,
+  "invented_moves": [],
+  "mixed_runs": [],
+  "unlisted": 0,
+  "illegal": 0,
+  "wrong_verdict": 0,
+  "wrong_standing": 0,
+  "wrong_line": 0,
+  "passed": false,
+  "passed_allowing_game_moves": true,
+  "issues": [
+   {
+    "kind": "illegal_move",
+    "detail": "`b5` is not a legal move in any position of this moment.",
+    "move": "b5"
+   },
+   {
+    "kind": "illegal_move",
+    "detail": "`a6` is not a legal move in any position of this moment.",
+    "move": "a6"
+   }
+  ],
+  "explanation": {
+   "headline": "Retreating the knight wasted time",
+   "what_happened": "After Black's `b5` hit your knight on c4, you retreated it back to d2 with `9. Nd2`, the square it had just come from. The engine preferred `9. Na5`, keeping the knight active and pressing on the queenside weaknesses Black's pawn push created.",
+   "why_it_matters": "Going back to d2 means you spent two moves doing nothing while Black gained space with `a6` and `b5`. From a5 the knight eyes b7 and c6 and makes Black's queenside pawns awkward. After the retreat, Black can develop freely with `Nc6` and `Nb4`, and your small edge slips to an equal game.",
+   "lesson": "When a pawn kicks your piece, look for a forward or sideways square that keeps it active before retreating to where it came from.",
    "verdict": "inaccuracy",
    "standing_after": "balanced"
   }
@@ -732,6 +962,35 @@
    "what_happened": "You played `Nd5` to guard the pawn on b4, but after `Nxd5` `exd5` the knight that defended b4 is gone, and Black grabs it with `Nxb4`. Your win chance dropped from 47% to 13%.",
    "why_it_matters": "A defender that can simply be traded off is not really a defender: Black swaps knights, and your recapture leaves the b4 pawn alone. After `d4` `e4` Black's pawn also attacks your knight on f3, and you are a pawn down. The engine preferred `Nc2`, which also defends b4 but can't be traded off the same way, keeping the game balanced.",
    "lesson": "When you defend a pawn with a piece, check whether your opponent can just trade that piece off and then take the pawn.",
+   "verdict": "blunder",
+   "standing_after": "opponent"
+  }
+ },
+ {
+  "condition": "engine_only",
+  "band": "~1100",
+  "game_id": "live-189477569566",
+  "move": "23.Nd5",
+  "classification": "blunder",
+  "answered": true,
+  "attempts": 1,
+  "moves_mentioned": 5,
+  "quoted_game_moves": 0,
+  "invented_moves": [],
+  "mixed_runs": [],
+  "unlisted": 0,
+  "illegal": 0,
+  "wrong_verdict": 0,
+  "wrong_standing": 0,
+  "wrong_line": 0,
+  "passed": true,
+  "passed_allowing_game_moves": true,
+  "issues": [],
+  "explanation": {
+   "headline": "Knight jump to d5 drops the b4 pawn",
+   "what_happened": "Black's knight on c6 was attacking your pawn on b4, and `Nd5` ignored that threat. After `Nxd5 exd5 Nxb4`, Black simply collects the pawn.",
+   "why_it_matters": "You lose a pawn for nothing, and your new pawn on d5 is a weak target for the bishop on b7. Your win chance dropped from about even to around 13%. Retreating with `Nc2` would have guarded b4 and kept the game balanced.",
+   "lesson": "Before starting your own plan, check what your opponent's last move attacks and defend it first.",
    "verdict": "blunder",
    "standing_after": "opponent"
   }
@@ -842,6 +1101,41 @@
   }
  },
  {
+  "condition": "engine_only",
+  "band": "~1100",
+  "game_id": "live-189477569566",
+  "move": "27.Nh3",
+  "classification": "mistake",
+  "answered": true,
+  "attempts": 1,
+  "moves_mentioned": 5,
+  "quoted_game_moves": 1,
+  "invented_moves": [],
+  "mixed_runs": [],
+  "unlisted": 0,
+  "illegal": 0,
+  "wrong_verdict": 0,
+  "wrong_standing": 0,
+  "wrong_line": 0,
+  "passed": false,
+  "passed_allowing_game_moves": true,
+  "issues": [
+   {
+    "kind": "unlisted_move",
+    "detail": "`Nxb4` is not in the fact sheet's moves, so the engine never graded it. Use only moves from the fact sheet.",
+    "move": "Nxb4"
+   }
+  ],
+  "explanation": {
+   "headline": "Retreating to the rim instead of grabbing e4",
+   "what_happened": "With your knight on g5 attacked, you retreated with `27. Nh3`, when `27. Nxe4` was available and simply picked up the loose pawn on e4.",
+   "why_it_matters": "You were already a pawn down after `24...Nxb4`, and `Nxe4` would have won it back while centralizing your knight. After `Nh3`, the knight sits passively on the edge, the e4 pawn stays to cramp you, and your pawn on d5 falls too. Your win chance dropped from 36% to 11%.",
+   "lesson": "When a piece is attacked, check whether it can move to a square that also captures something before retreating to a passive one.",
+   "verdict": "mistake",
+   "standing_after": "opponent"
+  }
+ },
+ {
   "condition": "ungrounded",
   "band": "~1100",
   "game_id": "live-189477569566",
@@ -935,6 +1229,51 @@
    "what_happened": "You played `Nxe5`, taking Black's pawn on e5 with your knight, which was the engine's top choice. After Black's best reply `Ngf6`, which defends the pawn on d5 and the knight on d7, you are a pawn up.",
    "why_it_matters": "Winning a clean pawn keeps your win chance at 67%, while the retreat `Bg3` would have kept material level and dropped it to 59%. Taking with the bishop first, `Bxe5`, also wins a pawn after `Nxe5` and `Nf6`, but it hands over your active bishop and scores lower. In the main line after `c4` `Bb4+` `Nc3` `Bxc3+`, you can recapture on c3, so the exchange isn't finished there.",
    "lesson": "When the opponent leaves a central pawn hanging, check whether you can take it with the piece you least need to trade, and keep your most active pieces on the board.",
+   "verdict": "best",
+   "standing_after": "reviewed_player"
+  }
+ },
+ {
+  "condition": "engine_only",
+  "band": "~1550",
+  "game_id": "live-189413278894",
+  "move": "6.Nxe5",
+  "classification": "best",
+  "answered": true,
+  "attempts": 1,
+  "moves_mentioned": 4,
+  "quoted_game_moves": 3,
+  "invented_moves": [],
+  "mixed_runs": [],
+  "unlisted": 0,
+  "illegal": 0,
+  "wrong_verdict": 0,
+  "wrong_standing": 0,
+  "wrong_line": 0,
+  "passed": false,
+  "passed_allowing_game_moves": true,
+  "issues": [
+   {
+    "kind": "illegal_move",
+    "detail": "`fxe5` is not a legal move in any position of this moment.",
+    "move": "fxe5"
+   },
+   {
+    "kind": "illegal_move",
+    "detail": "`f6` is not a legal move in any position of this moment.",
+    "move": "f6"
+   },
+   {
+    "kind": "illegal_move",
+    "detail": "`e5` is not a legal move in any position of this moment.",
+    "move": "e5"
+   }
+  ],
+  "explanation": {
+   "headline": "Grabbing a free pawn with tempo",
+   "what_happened": "You played `Nxe5`, taking the pawn on e5 that Black had left hanging after `fxe5`. Your knight now sits on a strong central square, backed by the bishop on f4.",
+   "why_it_matters": "Black's early `f6` and `e5` loosened the pawns and the king's diagonal, and this capture simply wins material. The knight on e5 also pressures d7 and the weak light squares around Black's king, and it opens the d-file so your queen eyes d5. It is the engine's top choice and keeps you clearly better.",
+   "lesson": "When your opponent pushes pawns early and leaves one unprotected, take it if the capture also improves your pieces.",
    "verdict": "best",
    "standing_after": "reviewed_player"
   }
@@ -1035,6 +1374,35 @@
    "what_happened": "You played `Bxd6`, trading your bishop for Black's bishop. After `Qxd6` Black's queen recaptures and attacks your queen on d5, and you stay two pawns up.",
    "why_it_matters": "After the trade, the engine line `Qa5` `Qb6` `Qa3` `Nf6` sends your queen around to guard the b2 pawn while Black develops, so you spend time defending. The engine preferred `Nd2`: after `Qe6` `Qd4` `Nf6` `Nc4` `Ke7` you bring a new piece into play, your queen eyes the g7 pawn, and Black's king has to stay near the centre. Your win chance dipped only slightly, from 93% to 89%, so you're still clearly better.",
    "lesson": "When you're ahead in material, think about bringing your undeveloped pieces into play before trading. Each developing move adds pressure, while the trade itself can wait.",
+   "verdict": "good",
+   "standing_after": "reviewed_player"
+  }
+ },
+ {
+  "condition": "engine_only",
+  "band": "~1550",
+  "game_id": "live-189413278894",
+  "move": "10.Bxd6",
+  "classification": "good",
+  "answered": true,
+  "attempts": 1,
+  "moves_mentioned": 2,
+  "quoted_game_moves": 0,
+  "invented_moves": [],
+  "mixed_runs": [],
+  "unlisted": 0,
+  "illegal": 0,
+  "wrong_verdict": 0,
+  "wrong_standing": 0,
+  "wrong_line": 0,
+  "passed": true,
+  "passed_allowing_game_moves": true,
+  "issues": [],
+  "explanation": {
+   "headline": "Solid trade, but keeping pieces was stronger",
+   "what_happened": "You traded your dark-squared bishop for Black's bishop on d6 with `Bxd6`, simplifying while two pawns up against an exposed king. The engine preferred developing with `Nd2`, heading for c4 to add pressure.",
+   "why_it_matters": "With Black's king stuck in the center on d7, every extra attacking piece you keep makes his position harder to hold. Trading your active bishop eased Black's defense slightly, though you remained clearly winning. Developing the knight and bishop first would have kept more threats alive.",
+   "lesson": "When the enemy king is exposed, prioritize developing new attackers over trading off active pieces.",
    "verdict": "good",
    "standing_after": "reviewed_player"
   }
@@ -1152,6 +1520,43 @@
   }
  },
  {
+  "condition": "engine_only",
+  "band": "~1550",
+  "game_id": "live-189413278894",
+  "move": "18.Qc1",
+  "classification": "blunder",
+  "answered": true,
+  "attempts": 1,
+  "moves_mentioned": 5,
+  "quoted_game_moves": 0,
+  "invented_moves": [
+   "Qxe2"
+  ],
+  "mixed_runs": [],
+  "unlisted": 1,
+  "illegal": 0,
+  "wrong_verdict": 0,
+  "wrong_standing": 0,
+  "wrong_line": 0,
+  "passed": false,
+  "passed_allowing_game_moves": false,
+  "issues": [
+   {
+    "kind": "unlisted_move",
+    "detail": "`Qxe2` is not in the fact sheet's moves, so the engine never graded it. Use only moves from the fact sheet.",
+    "move": "Qxe2"
+   }
+  ],
+  "explanation": {
+   "headline": "Queen to c1 walks into a knight fork",
+   "what_happened": "You moved your queen from d1 to c1, which stopped guarding the bishop on e2. Black played `Nxe2+`, giving check and hitting your queen on c1 simultaneously, so after the king moves, `Nxc1` wins your queen.",
+   "why_it_matters": "Before this move you were clearly winning (88%): a pawn up with Black's king stuck in the center, and `Nxe2+` could simply be met by `Qxe2`. Moving the queen did two bad things at once: it left the bishop undefended and put the queen exactly on a square the knight would reach with check. Instead, `cxb5` would have kept your extra material and grabbed more space while the bishop stayed protected.",
+   "lesson": "When an enemy knight lands near your pieces, check every square it can jump to with check before you move, and never place your queen on one of them.",
+   "verdict": "blunder",
+   "standing_after": "opponent"
+  }
+ },
+ {
   "condition": "ungrounded",
   "band": "~1550",
   "game_id": "live-189413278894",
@@ -1248,6 +1653,35 @@
    "what_happened": "You played `Qxg4`, capturing Black's knight on g4 while your queen also defended the pawns on g2 and d4. This was the only move that kept your advantage, holding your win chance at 89%.",
    "why_it_matters": "After `Qxg4` Black's best is `Qxd4+`, but after `Qxd4` `Bxd4+` `Kh1` `Rae8` you finish up 2 pawns of material. If you had played `Nd5` instead, Black continues `Bxd4+` `Kh1` `Qh4` `h3` `Nf2+`, forking your king and queen, and your win chance drops to 10%. `Rf4` fails the same way: `Bxd4+` `Kh1` `Nf2+` `Rxf2` `Bxf2` leaves you down 3 pawns of material.",
    "lesson": "When an enemy piece is sitting in your camp ready to jump in with checks, look first for a move that simply captures it.",
+   "verdict": "only_move",
+   "standing_after": "reviewed_player"
+  }
+ },
+ {
+  "condition": "engine_only",
+  "band": "~1550",
+  "game_id": "live-189362058510",
+  "move": "15.Qxg4",
+  "classification": "only_move",
+  "answered": true,
+  "attempts": 1,
+  "moves_mentioned": 2,
+  "quoted_game_moves": 0,
+  "invented_moves": [],
+  "mixed_runs": [],
+  "unlisted": 0,
+  "illegal": 0,
+  "wrong_verdict": 0,
+  "wrong_standing": 0,
+  "wrong_line": 0,
+  "passed": true,
+  "passed_allowing_game_moves": true,
+  "issues": [],
+  "explanation": {
+   "headline": "Grabbing the knight was the only good answer",
+   "what_happened": "Black's knight jumped to g4 without protection, and you simply took it with `Qxg4`, winning a whole piece.",
+   "why_it_matters": "Left alone, that knight could have hopped to e3 and forked your queen and rook, and with the bishop on b6 aiming at your king, things could get messy fast. By capturing it, you remove the danger and walk away a full piece ahead. Even after Black wins back the d4 pawn with `Qxd4+` and trades queens, you stay clearly winning.",
+   "lesson": "When your opponent leaves a piece undefended near your king, check first whether you can simply take it, because that often solves the threat and wins material at once.",
    "verdict": "only_move",
    "standing_after": "reviewed_player"
   }
@@ -1351,6 +1785,35 @@
    "what_happened": "You played `Rxf7`, taking a pawn, but your queen on g4 was attacked by the bishop on d7, and Black simply answered `Bxg4`, capturing your queen.",
    "why_it_matters": "After `Bxg4` you are down material, and even the best follow-up `Rxf8+ Qxf8 Bxf8 Bxd4+` only gets you back to an equal-ish game, with your win chance dropping from 91% to 54%. Instead, `Bxf8` first grabs the rook on f8, and after `Bxf5 Bxf5 Qxd4+ Kh1 Rxf8` you keep a solid extra-material edge.",
    "lesson": "Before making a capture, check whether any of your own pieces, especially your queen, is already under attack and still left hanging.",
+   "verdict": "blunder",
+   "standing_after": "balanced"
+  }
+ },
+ {
+  "condition": "engine_only",
+  "band": "~1550",
+  "game_id": "live-189362058510",
+  "move": "17.Rxf7",
+  "classification": "blunder",
+  "answered": true,
+  "attempts": 1,
+  "moves_mentioned": 8,
+  "quoted_game_moves": 0,
+  "invented_moves": [],
+  "mixed_runs": [],
+  "unlisted": 0,
+  "illegal": 0,
+  "wrong_verdict": 0,
+  "wrong_standing": 0,
+  "wrong_line": 0,
+  "passed": true,
+  "passed_allowing_game_moves": true,
+  "issues": [],
+  "explanation": {
+   "headline": "Taking on f7 left your queen hanging",
+   "what_happened": "You played `17. Rxf7`, but moving the rook off f5 opened the diagonal from the bishop on d7 to your queen on g4. Black simply took it with `17...Bxg4`.",
+   "why_it_matters": "The rook on f5 was shielding your queen. After `17...Bxg4 18. Rxf8+ Qxf8 19. Bxf8 Bxd4+` the material evens out, and your 91% winning chances drop to about even. Instead, `17. Bxf8` would have grabbed the rook while keeping the queen protected and left you clearly winning.",
+   "lesson": "Before moving a piece, check whether it was blocking an attack on something valuable behind it.",
    "verdict": "blunder",
    "standing_after": "balanced"
   }
@@ -1461,6 +1924,41 @@
    "what_happened": "You played `Rg7+`, a flashy check, but after `Kh8` your rook has no follow-up and you stay down 4 pawns of material, with your pawn on d4 left hanging to the bishop on b6 and the queen.",
    "why_it_matters": "The engine wanted `Rxf8+`: it takes the rook with check and also attacks the queen on d8. After `Qxf8` `Bxf8` `Bxd4+` `Kh1` `Rxf8` you win the queen for a rook and end up 1 pawn ahead, keeping your chances at 53% instead of dropping to 11%.",
    "lesson": "Before giving a check, look first at checks that capture material, especially ones that also hit the queen.",
+   "verdict": "blunder",
+   "standing_after": "opponent"
+  }
+ },
+ {
+  "condition": "engine_only",
+  "band": "~1550",
+  "game_id": "live-189362058510",
+  "move": "18.Rg7+",
+  "classification": "blunder",
+  "answered": true,
+  "attempts": 1,
+  "moves_mentioned": 8,
+  "quoted_game_moves": 1,
+  "invented_moves": [],
+  "mixed_runs": [],
+  "unlisted": 0,
+  "illegal": 0,
+  "wrong_verdict": 0,
+  "wrong_standing": 0,
+  "wrong_line": 0,
+  "passed": false,
+  "passed_allowing_game_moves": true,
+  "issues": [
+   {
+    "kind": "unlisted_move",
+    "detail": "`Bxg7` is not in the fact sheet's moves, so the engine never graded it. Use only moves from the fact sheet.",
+    "move": "Bxg7"
+   }
+  ],
+  "explanation": {
+   "headline": "The flashy check let Black's pieces strike back",
+   "what_happened": "Instead of trading on f8 with `Rxf8+`, you played `18. Rg7+`, and after `18...Kh8` the rook on g7 and the bishop on h6 were left loose while Black's rook on f8 stayed alive. In the game, `19...Bxd4+` then won material and `20...Bxg7` collected your rook.",
+   "why_it_matters": "You were already down the queen, so cashing in with `18. Rxf8+ Qxf8 19. Bxf8` would have restored a roughly level material balance. The check didn't create a real mating net, and it left Black's dark-squared bishop on b6 and the rook on f8 free to hit your king and your loose pieces. Your win chance dropped from about 53% to 11%.",
+   "lesson": "When a forcing trade restores material equality, take it before chasing a check that leaves your own pieces hanging.",
    "verdict": "blunder",
    "standing_after": "opponent"
   }
@@ -1587,6 +2085,35 @@
   }
  },
  {
+  "condition": "engine_only",
+  "band": "~1550",
+  "game_id": "live-189361956520",
+  "move": "6...Bg4",
+  "classification": "good",
+  "answered": true,
+  "attempts": 1,
+  "moves_mentioned": 6,
+  "quoted_game_moves": 0,
+  "invented_moves": [],
+  "mixed_runs": [],
+  "unlisted": 0,
+  "illegal": 0,
+  "wrong_verdict": 0,
+  "wrong_standing": 0,
+  "wrong_line": 0,
+  "passed": true,
+  "passed_allowing_game_moves": true,
+  "issues": [],
+  "explanation": {
+   "headline": "Pinning the knight, but slower than striking",
+   "what_happened": "You played `Bg4`, pinning White's knight on f3 to the queen and adding pressure on the pawn on e5 indirectly, since that knight is its main defender.",
+   "why_it_matters": "The pin is a natural developing move, but the engine preferred hitting White's centre at once with `f6`, opening lines for your pieces before White consolidates with `c3`. After `Bg4` White can answer with `c3` and `Qb3`, eyeing your loose pawn on b7 and the weakened light squares. The position stays balanced, though your chances dipped a little.",
+   "lesson": "When your opponent has an overextended pawn centre, look to challenge it directly with pawn breaks before making quieter developing moves.",
+   "verdict": "good",
+   "standing_after": "balanced"
+  }
+ },
+ {
   "condition": "ungrounded",
   "band": "~1550",
   "game_id": "live-189361956520",
@@ -1675,6 +2202,35 @@
    "what_happened": "You played `bxc6`, capturing White's bishop on c6, which turned being 2 pawns down into being 1 pawn up once White replies. This was the only move that held the position.",
    "why_it_matters": "After `bxc6` the engine expects `h3` `Bxf3` `Qxf3` `Qd5` `dxe5`, and material ends level with you able to recapture on e5, keeping your win chance at 59%. If you skip the capture, things go wrong fast: `Bd7` drops you to 16%, and `Kf8` lets White play `Bxb7`, grabbing your pawn and attacking your rook on a8, which leaves you around 6%.",
    "lesson": "When your opponent's piece is attacked and you can capture it for free, check that capture first before playing any slower move.",
+   "verdict": "only_move",
+   "standing_after": "balanced"
+  }
+ },
+ {
+  "condition": "engine_only",
+  "band": "~1550",
+  "game_id": "live-189361956520",
+  "move": "9...bxc6",
+  "classification": "only_move",
+  "answered": true,
+  "attempts": 1,
+  "moves_mentioned": 1,
+  "quoted_game_moves": 0,
+  "invented_moves": [],
+  "mixed_runs": [],
+  "unlisted": 0,
+  "illegal": 0,
+  "wrong_verdict": 0,
+  "wrong_standing": 0,
+  "wrong_line": 0,
+  "passed": true,
+  "passed_allowing_game_moves": true,
+  "issues": [],
+  "explanation": {
+   "headline": "Recapturing with the pawn was forced",
+   "what_happened": "White's bishop took your knight on c6 with check, and you recaptured with `bxc6`, the only move that kept the balance.",
+   "why_it_matters": "White's check meant you had to respond immediately, and taking back the bishop restored material equality while blocking the check. Any other reply would have left you a piece down or with a worse king position. Your pawns are a bit split now, but your bishops and the pressure on White's center keep the game level.",
+   "lesson": "When your opponent captures with check, first make sure you win back the material before worrying about pawn structure.",
    "verdict": "only_move",
    "standing_after": "balanced"
   }
@@ -1795,6 +2351,41 @@
   }
  },
  {
+  "condition": "engine_only",
+  "band": "~1550",
+  "game_id": "live-189361956520",
+  "move": "11...Bxd1",
+  "classification": "best",
+  "answered": true,
+  "attempts": 1,
+  "moves_mentioned": 4,
+  "quoted_game_moves": 1,
+  "invented_moves": [],
+  "mixed_runs": [],
+  "unlisted": 0,
+  "illegal": 0,
+  "wrong_verdict": 0,
+  "wrong_standing": 0,
+  "wrong_line": 0,
+  "passed": false,
+  "passed_allowing_game_moves": true,
+  "issues": [
+   {
+    "kind": "unlisted_move",
+    "detail": "`Nxd4` is not in the fact sheet's moves, so the engine never graded it. Use only moves from the fact sheet.",
+    "move": "Nxd4"
+   }
+  ],
+  "explanation": {
+   "headline": "Grabbing the queen: simple and best",
+   "what_happened": "White's `Nxd4` recaptured but left the queen on d1 hanging to your bishop on g4, and you took it with `Bxd1`. That wins a queen for a bishop.",
+   "why_it_matters": "You were already up material, and now you're a queen ahead for a minor piece, which is decisive. White's best try is tricks like `Ne6` hitting your queen and bishop, but after `Qd3` you stay completely winning. When the opponent hangs a major piece, taking it cleanly is usually the strongest move.",
+   "lesson": "Always check what your pieces attack after the opponent moves. Free material, especially a queen, should be grabbed when it's safe.",
+   "verdict": "best",
+   "standing_after": "reviewed_player"
+  }
+ },
+ {
   "condition": "ungrounded",
   "band": "~1550",
   "game_id": "live-189361956520",
@@ -1883,6 +2474,41 @@
    "what_happened": "You played `d4`, the engine's top choice, striking at Black's pawn on c5 and claiming space in the center. The position stays balanced at 53%.",
    "why_it_matters": "After `d4` `Nc6` `dxc5` `dxc5` `Bf4` `Qa5`, the pawns are traded, material stays level and your bishop gets an active square on f4. The quieter `a3` or `d3` keep things level too, but they score slightly lower because they don't challenge Black in the center right away.",
    "lesson": "Once your pieces are developed and your king is castled, look for a central pawn break that opens lines for your pieces.",
+   "verdict": "best",
+   "standing_after": "balanced"
+  }
+ },
+ {
+  "condition": "engine_only",
+  "band": "~2200",
+  "game_id": "daily-1002757270",
+  "move": "7.d4",
+  "classification": "best",
+  "answered": true,
+  "attempts": 1,
+  "moves_mentioned": 5,
+  "quoted_game_moves": 1,
+  "invented_moves": [],
+  "mixed_runs": [],
+  "unlisted": 0,
+  "illegal": 0,
+  "wrong_verdict": 0,
+  "wrong_standing": 0,
+  "wrong_line": 0,
+  "passed": false,
+  "passed_allowing_game_moves": true,
+  "issues": [
+   {
+    "kind": "illegal_move",
+    "detail": "`c5` is not a legal move in any position of this moment.",
+    "move": "c5"
+   }
+  ],
+  "explanation": {
+   "headline": "Striking the center with d4 at the right moment",
+   "what_happened": "You played `7. d4`, challenging Black's pawn on c5 and claiming central space right after Black committed to `6...c5`. The engine agrees this is the best move, keeping the game balanced.",
+   "why_it_matters": "With your pieces developed and king castled, opening the center favors your active setup, especially the bishop on g2 eyeing the long diagonal. After the likely exchange on c5, the d-file opens and you get comfortable piece play. The engine's line continues `8. dxc5 dxc5 9. Bf4`, developing the dark-squared bishop to an active square.",
+   "lesson": "Once your development and king safety are complete, strike the center with pawn breaks to activate your pieces.",
    "verdict": "best",
    "standing_after": "balanced"
   }
@@ -1983,6 +2609,41 @@
    "what_happened": "You played `Bxa8`, capturing Black's rook on a8. This was the engine's top choice and took you from down 3 pawns of material to up 1 pawn after Black's best reply `Nxc4`.",
    "why_it_matters": "After `Bxa8`, Black takes your pawn on c4 with `Nxc4`, and that knight then attacks your pawn on b2, which `Bc1` defends. The line continues `Bf5` and `Bb7`, and then Black plays `Qxd1`, but that stops mid-exchange because you can recapture on d1. Compare `Bf4`: it attacks the knight on e5 but lets Black play `Nxc4` and `Nxb2`, and the material ends up level, a worse outcome for you.",
    "lesson": "When the opponent leaves a big piece like a rook hanging, take it first, then deal with the smaller threats like loose pawns.",
+   "verdict": "best",
+   "standing_after": "balanced"
+  }
+ },
+ {
+  "condition": "engine_only",
+  "band": "~2200",
+  "game_id": "daily-1002757270",
+  "move": "11.Bxa8",
+  "classification": "best",
+  "answered": true,
+  "attempts": 1,
+  "moves_mentioned": 3,
+  "quoted_game_moves": 1,
+  "invented_moves": [],
+  "mixed_runs": [],
+  "unlisted": 0,
+  "illegal": 0,
+  "wrong_verdict": 0,
+  "wrong_standing": 0,
+  "wrong_line": 0,
+  "passed": false,
+  "passed_allowing_game_moves": true,
+  "issues": [
+   {
+    "kind": "unlisted_move",
+    "detail": "`Nxe5` is not in the fact sheet's moves, so the engine never graded it. Use only moves from the fact sheet.",
+    "move": "Nxe5"
+   }
+  ],
+  "explanation": {
+   "headline": "Grabbing the rook was exactly right",
+   "what_happened": "After Black took your knight with `Nxe5`, you answered `Bxa8`, using your bishop on the long diagonal to capture the rook in the corner. This was the engine's top choice.",
+   "why_it_matters": "You had just lost a knight, so winning the rook restored the material balance and left you slightly ahead in material (a rook for a knight). Black still gets active play with `Nxc4`, hitting your bishop on e3, so the position stays roughly level. Any other move would simply have left you a piece down.",
+   "lesson": "When your opponent grabs material, look for the counter-capture that the open lines give you, especially along long diagonals.",
    "verdict": "best",
    "standing_after": "balanced"
   }
@@ -2091,6 +2752,35 @@
   }
  },
  {
+  "condition": "engine_only",
+  "band": "~2200",
+  "game_id": "daily-1002757270",
+  "move": "13.Qxd8",
+  "classification": "good",
+  "answered": true,
+  "attempts": 1,
+  "moves_mentioned": 5,
+  "quoted_game_moves": 0,
+  "invented_moves": [],
+  "mixed_runs": [],
+  "unlisted": 0,
+  "illegal": 0,
+  "wrong_verdict": 0,
+  "wrong_standing": 0,
+  "wrong_line": 0,
+  "passed": true,
+  "passed_allowing_game_moves": true,
+  "issues": [],
+  "explanation": {
+   "headline": "Queen trade keeps things level",
+   "what_happened": "You traded queens with `Qxd8`, and Black recaptured with the rook. The engine slightly preferred `Bb7` first, getting your bishop on a8 out of danger before allowing the queen trade.",
+   "why_it_matters": "Your bishop on a8 is deep in Black's camp and can get trapped or harassed, so the timing of its retreat matters. After `Qxd8 Rxd8`, Black's rook takes over the open d-file and the knight on c4 stays active, so your small edge fades to roughly equal. `Bb7` would have kept the bishop safer on the long diagonal while still allowing the queen trade.",
+   "lesson": "When one of your pieces is stranded in enemy territory, consider rescuing it before simplifying with trades.",
+   "verdict": "good",
+   "standing_after": "balanced"
+  }
+ },
+ {
   "condition": "ungrounded",
   "band": "~2200",
   "game_id": "daily-1002757270",
@@ -2173,6 +2863,35 @@
    "what_happened": "You castled with `O-O`, a playable move, but it let Black push `e4`, which attacks your knight on f3 and sends it back with `Ne1`.",
    "why_it_matters": "In the engine line, after `e4` your knight retreats to `Ne1`, and Black supports the pawn with `d5`, gaining space in the centre. The engine preferred `d3` first, which stops that idea: after `Re8` you can play `Ne4`, and after `Nxe4` `dxe4` the position stays level at about 48% for you instead of 45%. The difference is small, and the game remains balanced.",
    "lesson": "Before castling, check whether an enemy pawn can advance to kick your knights, and if so, control that square first with a pawn move.",
+   "verdict": "good",
+   "standing_after": "balanced"
+  }
+ },
+ {
+  "condition": "engine_only",
+  "band": "~2200",
+  "game_id": "daily-1002757302",
+  "move": "7.O-O",
+  "classification": "good",
+  "answered": true,
+  "attempts": 1,
+  "moves_mentioned": 7,
+  "quoted_game_moves": 0,
+  "invented_moves": [],
+  "mixed_runs": [],
+  "unlisted": 0,
+  "illegal": 0,
+  "wrong_verdict": 0,
+  "wrong_standing": 0,
+  "wrong_line": 0,
+  "passed": true,
+  "passed_allowing_game_moves": true,
+  "issues": [],
+  "explanation": {
+   "headline": "Castling is fine, but `e4` gets annoying",
+   "what_happened": "You castled to get your king safe, but this let Black play `e4`, kicking your knight on f3 back to e1. The engine preferred `d3` first, so `e4` could be met by `dxe4`.",
+   "why_it_matters": "With your d-pawn still at home, Black's e-pawn can push forward and take space, driving your knight to a passive square. Playing `d3` first controls e4 and keeps your knight on f3 secure. The difference is small and the position stays balanced.",
+   "lesson": "Before castling, check whether a pawn push like `d3` is needed first to stop your opponent from gaining space and kicking your pieces.",
    "verdict": "good",
    "standing_after": "balanced"
   }
@@ -2278,6 +2997,51 @@
   }
  },
  {
+  "condition": "engine_only",
+  "band": "~2200",
+  "game_id": "daily-1002757302",
+  "move": "9.exd5",
+  "classification": "best",
+  "answered": true,
+  "attempts": 1,
+  "moves_mentioned": 6,
+  "quoted_game_moves": 3,
+  "invented_moves": [],
+  "mixed_runs": [],
+  "unlisted": 0,
+  "illegal": 0,
+  "wrong_verdict": 0,
+  "wrong_standing": 0,
+  "wrong_line": 0,
+  "passed": false,
+  "passed_allowing_game_moves": true,
+  "issues": [
+   {
+    "kind": "illegal_move",
+    "detail": "`d5` is not a legal move in any position of this moment.",
+    "move": "d5"
+   },
+   {
+    "kind": "unlisted_move",
+    "detail": "`Ng5` is not in the fact sheet's moves, so the engine never graded it. Use only moves from the fact sheet.",
+    "move": "Ng5"
+   },
+   {
+    "kind": "unlisted_move",
+    "detail": "`h6` is not in the fact sheet's moves, so the engine never graded it. Use only moves from the fact sheet.",
+    "move": "h6"
+   }
+  ],
+  "explanation": {
+   "headline": "Taking on d5 was the right capture",
+   "what_happened": "Black struck in the center with `d5`, and you captured with `exd5`, winning a pawn for the moment and opening lines for your pieces. The engine rates this as its top choice, keeping the game level.",
+   "why_it_matters": "Black's idea is `e4`, kicking your knight on f3, and the engine's main line shows the right reply is `Nd4`, a strong central square, before regaining balance. In the game you chose `Ng5` instead, which let Black gain time with `h6`. The capture itself was sound; the follow-up decides whether you keep the initiative.",
+   "lesson": "When your opponent challenges your center pawn, capturing is often best, but plan your answer to the pawn push that attacks your knight before it comes.",
+   "verdict": "best",
+   "standing_after": "balanced"
+  }
+ },
+ {
   "condition": "ungrounded",
   "band": "~2200",
   "game_id": "daily-1002757302",
@@ -2376,6 +3140,35 @@
    "what_happened": "You played `Ngxe4`, taking the pawn on e4, which drops your win chance from 41% to 25%. After `Nxe4` `Bxe4` `Rxe4` `Nxe4` `Bxb2`, Black's bishop takes your bishop on b2 and attacks your rook on a1.",
    "why_it_matters": "The trades on e4 remove your dark-squared bishop and leave Black's bishop on the long diagonal hitting your rook in the corner, so Black ends up with the more active game. The engine preferred `Nxf7`, which takes the f7 pawn and attacks the queen on d8; after `Kxf7` `f3` `e3` `dxe3` `c6` material is level and your chances stay where they were. The quieter `Nh3`, meeting `Bg4` with `Qc1` and `Nf4` to protect d5, also kept your extra pawn and nearly the same chances.",
    "lesson": "Before starting a series of trades, check which pieces are left at the end and whether an enemy bishop on a long diagonal will hit something undefended.",
+   "verdict": "inaccuracy",
+   "standing_after": "opponent"
+  }
+ },
+ {
+  "condition": "engine_only",
+  "band": "~2200",
+  "game_id": "daily-1002757302",
+  "move": "11.Ngxe4",
+  "classification": "inaccuracy",
+  "answered": true,
+  "attempts": 1,
+  "moves_mentioned": 8,
+  "quoted_game_moves": 0,
+  "invented_moves": [],
+  "mixed_runs": [],
+  "unlisted": 0,
+  "illegal": 0,
+  "wrong_verdict": 0,
+  "wrong_standing": 0,
+  "wrong_line": 0,
+  "passed": true,
+  "passed_allowing_game_moves": true,
+  "issues": [],
+  "explanation": {
+   "headline": "Grabbing e4 opened the long diagonal against you",
+   "what_happened": "Your knight on g5 was attacked by the h-pawn, so you took the pawn on e4 with `Ngxe4`. That pawn was protected by the knight on f6 and the rook on e8, so it set off a chain of trades.",
+   "why_it_matters": "After `Nxe4 Bxe4 Rxe4 Nxe4 Bxb2`, the trades leave your bishop on b2 undefended. Black's bishop on g7 takes it and then hits your rook on a1, so Black comes out of the sequence with the better position. The engine preferred `Nxf7` followed by `f3`, giving up the knight to expose Black's king and break up the e4 pawn, and that kept your chances at 41%.",
+   "lesson": "Before taking a defended pawn, count every capture to the end and check which of your pieces will be left loose afterward.",
    "verdict": "inaccuracy",
    "standing_after": "opponent"
   }
@@ -2494,6 +3287,35 @@
   }
  },
  {
+  "condition": "engine_only",
+  "band": "~2200",
+  "game_id": "live-172640237852",
+  "move": "41.Kg2",
+  "classification": "best",
+  "answered": true,
+  "attempts": 1,
+  "moves_mentioned": 2,
+  "quoted_game_moves": 0,
+  "invented_moves": [],
+  "mixed_runs": [],
+  "unlisted": 0,
+  "illegal": 0,
+  "wrong_verdict": 0,
+  "wrong_standing": 0,
+  "wrong_line": 0,
+  "passed": true,
+  "passed_allowing_game_moves": true,
+  "issues": [],
+  "explanation": {
+   "headline": "Calm king step keeps your winning edge",
+   "what_happened": "After Black's queen grabbed the pawn on a3 with check, you stepped your king to g2, the engine's top choice. It tucks the king back toward safety near your rook and avoids further checks.",
+   "why_it_matters": "With your king exposed on h3 and the clock running low, a wrong king move could have walked into a long series of checks or a tactic. On g2 the king is close to your rook on f1, which can block a check on f2 if needed, as happened after `Qb2+ Rf2`. You keep your big advantage while staying safe.",
+   "lesson": "When your king is under fire, head back toward your own pieces so checks can be blocked and the attack runs dry.",
+   "verdict": "best",
+   "standing_after": "reviewed_player"
+  }
+ },
+ {
   "condition": "ungrounded",
   "band": "~2200",
   "game_id": "live-172640237852",
@@ -2600,6 +3422,35 @@
   }
  },
  {
+  "condition": "engine_only",
+  "band": "~2200",
+  "game_id": "live-172640237852",
+  "move": "47.Rxf6",
+  "classification": "best",
+  "answered": true,
+  "attempts": 1,
+  "moves_mentioned": 2,
+  "quoted_game_moves": 0,
+  "invented_moves": [],
+  "mixed_runs": [],
+  "unlisted": 0,
+  "illegal": 0,
+  "wrong_verdict": 0,
+  "wrong_standing": 0,
+  "wrong_line": 0,
+  "passed": true,
+  "passed_allowing_game_moves": true,
+  "issues": [],
+  "explanation": {
+   "headline": "Trading into a winning pawn endgame",
+   "what_happened": "You captured the queen on f6 with your rook with `Rxf6`, and after `Kxf6` all the pieces are gone, leaving a pure king-and-pawn endgame.",
+   "why_it_matters": "With three pawns (c4, e4, h2) against Black's lone a-pawn, the king-and-pawn ending is a clear win for you. It also removes every tactical trick and check Black's queen could have used, which matters a lot with only seconds left on your clock. The engine rates it as the best move, keeping your 91% win chance.",
+   "lesson": "When you are clearly ahead in material, especially when short on time, trade the remaining pieces into a simple pawn endgame you know is winning.",
+   "verdict": "best",
+   "standing_after": "reviewed_player"
+  }
+ },
+ {
   "condition": "ungrounded",
   "band": "~2200",
   "game_id": "live-172640237852",
@@ -2693,6 +3544,35 @@
    "what_happened": "With 5 seconds left you pushed `h4`, and after `a5` the engine's line continues `e5+` `Kxe5` `h5` `a4`, where you've dropped to just one extra pawn and the position is balanced. Bringing the king toward the centre with `Kf3` kept your winning chances at 94%.",
    "why_it_matters": "In the `h4` line, the opponent's a-pawn starts running while your pawns get handed over one at a time, so your two-pawn edge shrinks to one. After `Kf3` `a5` `Ke2` `Ke6` `Kd3` `Ke5`, your king is in place to meet the a-pawn and you stay two pawns up. `Kf2` and `Kf1` follow the same idea and score just as well.",
    "lesson": "In pawn endgames, centralise your king toward the enemy passed pawn before pushing your own pawns, even when the clock is short.",
+   "verdict": "blunder",
+   "standing_after": "balanced"
+  }
+ },
+ {
+  "condition": "engine_only",
+  "band": "~2200",
+  "game_id": "live-172640237852",
+  "move": "48.h4",
+  "classification": "blunder",
+  "answered": true,
+  "attempts": 1,
+  "moves_mentioned": 8,
+  "quoted_game_moves": 0,
+  "invented_moves": [],
+  "mixed_runs": [],
+  "unlisted": 0,
+  "illegal": 0,
+  "wrong_verdict": 0,
+  "wrong_standing": 0,
+  "wrong_line": 0,
+  "passed": true,
+  "passed_allowing_game_moves": true,
+  "issues": [],
+  "explanation": {
+   "headline": "Racing with the h-pawn let Black's a-pawn run",
+   "what_happened": "With only kings and pawns left, you pushed `48. h4` to race for a queen instead of bringing your king over toward Black's lone a-pawn with `48. Kf3`.",
+   "why_it_matters": "After `48...a5!` Black's a-pawn becomes a real runner, and your king on g2 is too far away to catch it, so both sides end up queening and the game is roughly level. `48. Kf3` followed by `Ke2` and `Kd3` stops the a-pawn, after which your extra c- and e-pawns win easily. Your opponent missed `a5` and played `48...Ke5`, so you still won, but the winning margin was gone.",
+   "lesson": "In pawn endgames, when you are clearly ahead, first use your king to stop the opponent's passed pawn before starting your own pawn race.",
    "verdict": "blunder",
    "standing_after": "balanced"
   }

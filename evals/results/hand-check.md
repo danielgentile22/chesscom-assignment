@@ -15,6 +15,17 @@ Five Key moments picked at random (seed 13).
 > Lesson: When you defend a pawn with a piece, check whether your opponent can just trade that piece off and then take the pawn.
 
 
+**engine_only** (passed: True)
+
+> Knight jump to d5 drops the b4 pawn
+>
+> Black's knight on c6 was attacking your pawn on b4, and `Nd5` ignored that threat. After `Nxd5 exd5 Nxb4`, Black simply collects the pawn.
+>
+> You lose a pawn for nothing, and your new pawn on d5 is a weak target for the bishop on b7. Your win chance dropped from about even to around 13%. Retreating with `Nc2` would have guarded b4 and kept the game balanced.
+>
+> Lesson: Before starting your own plan, check what your opponent's last move attacks and defend it first.
+
+
 **ungrounded** (passed: False)
 
 > Flashy knight jump, but the b4 pawn was hanging
@@ -40,6 +51,17 @@ Five Key moments picked at random (seed 13).
 > After `Qxg4` Black's best is `Qxd4+`, but after `Qxd4` `Bxd4+` `Kh1` `Rae8` you finish up 2 pawns of material. If you had played `Nd5` instead, Black continues `Bxd4+` `Kh1` `Qh4` `h3` `Nf2+`, forking your king and queen, and your win chance drops to 10%. `Rf4` fails the same way: `Bxd4+` `Kh1` `Nf2+` `Rxf2` `Bxf2` leaves you down 3 pawns of material.
 >
 > Lesson: When an enemy piece is sitting in your camp ready to jump in with checks, look first for a move that simply captures it.
+
+
+**engine_only** (passed: True)
+
+> Grabbing the knight was the only good answer
+>
+> Black's knight jumped to g4 without protection, and you simply took it with `Qxg4`, winning a whole piece.
+>
+> Left alone, that knight could have hopped to e3 and forked your queen and rook, and with the bishop on b6 aiming at your king, things could get messy fast. By capturing it, you remove the danger and walk away a full piece ahead. Even after Black wins back the d4 pawn with `Qxd4+` and trades queens, you stay clearly winning.
+>
+> Lesson: When your opponent leaves a piece undefended near your king, check first whether you can simply take it, because that often solves the threat and wins material at once.
 
 
 **ungrounded** (passed: False)
@@ -69,6 +91,17 @@ Five Key moments picked at random (seed 13).
 > Lesson: Before trading pieces, check which enemy piece recaptures and what it will attack once it lands there.
 
 
+**engine_only** (passed: True)
+
+> Queen trade keeps things level
+>
+> You traded queens with `Qxd8`, and Black recaptured with the rook. The engine slightly preferred `Bb7` first, getting your bishop on a8 out of danger before allowing the queen trade.
+>
+> Your bishop on a8 is deep in Black's camp and can get trapped or harassed, so the timing of its retreat matters. After `Qxd8 Rxd8`, Black's rook takes over the open d-file and the knight on c4 stays active, so your small edge fades to roughly equal. `Bb7` would have kept the bishop safer on the long diagonal while still allowing the queen trade.
+>
+> Lesson: When one of your pieces is stranded in enemy territory, consider rescuing it before simplifying with trades.
+
+
 **ungrounded** (passed: True)
 
 > Sensible queen trade that rescues your bishop
@@ -91,6 +124,17 @@ Five Key moments picked at random (seed 13).
 > After `Rxc3`, the engine expects `Ne4` attacking your rook, and the line `Rb3 b5 Rxb5 Nxg3` still leaves you up 3 pawns of material with a 91% win chance. If you had played `Re5` instead, the line `Ne4 Rxd5 Nxg3 Rd7+ Kf8` leaves you down 2 pawns of material and your win chance drops to 9%. `Kd2` is also worse: after `Rxe3 Kxe3 Nh1` you lose pawns and end up down 3 pawns of material.
 >
 > Lesson: Before any other plan, always check whether an enemy piece can simply be captured for free, especially when your clock is low.
+
+
+**engine_only** (passed: True)
+
+> Recapture the rook and keep your winning edge
+>
+> After the queen trade and Black's knight grabbing your bishop on f2, you took back the rook on c3 with `Rxc3`. You now have a rook against Black's knight.
+>
+> The rook on c3 was hanging to your rook, so taking it restores the material balance in your favour: a rook is clearly stronger than a knight in an open endgame. The engine's line shows your rook next turning on Black's loose queenside pawns with `Rb3`, picking off weaknesses while staying active.
+>
+> Lesson: In trades and counter-captures, first collect the material that's on offer, then use your stronger piece to attack loose pawns.
 
 
 **ungrounded** (passed: False)
@@ -116,6 +160,17 @@ Five Key moments picked at random (seed 13).
 > After `Bg4`, White can calmly play `c3` to defend the pawn on d4, then `Qb3`, which attacks your pawn on b7, so your bishop's absence from the queenside is felt. The engine preferred `f6` right away: after `exf6` `Nxf6` you get rid of White's advanced e5 pawn, develop your knight, and can follow with `e5`, keeping material level and the game even.
 >
 > Lesson: When your opponent has an advanced pawn cramping your position, consider challenging it with a pawn break before making other developing moves.
+
+
+**engine_only** (passed: True)
+
+> Pinning the knight, but slower than striking
+>
+> You played `Bg4`, pinning White's knight on f3 to the queen and adding pressure on the pawn on e5 indirectly, since that knight is its main defender.
+>
+> The pin is a natural developing move, but the engine preferred hitting White's centre at once with `f6`, opening lines for your pieces before White consolidates with `c3`. After `Bg4` White can answer with `c3` and `Qb3`, eyeing your loose pawn on b7 and the weakened light squares. The position stays balanced, though your chances dipped a little.
+>
+> Lesson: When your opponent has an overextended pawn centre, look to challenge it directly with pawn breaks before making quieter developing moves.
 
 
 **ungrounded** (passed: False)
