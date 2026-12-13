@@ -239,7 +239,7 @@ rules library and piece licenses. Font licenses ship in
 
 ## Time spent
 
-About 147 minutes of logged work, against the brief's suggested 4 hours. The per-session log is in [TIMELOG.md](TIMELOG.md).
+About 150 minutes of logged work, against the brief's suggested 4 hours. The per-session log is in [TIMELOG.md](TIMELOG.md).
 
 | Part | Minutes |
 |------|---------|
@@ -249,8 +249,8 @@ About 147 minutes of logged work, against the brief's suggested 4 hours. The per
 | Prompt and context engineering | 5 |
 | Frontend | 28 |
 | Testing and evaluation | 36 |
-| Write-up | 5 |
-| **Total** | 147 |
+| Write-up | 8 |
+| **Total** | 150 |
 
 ## AI usage
 
@@ -259,8 +259,8 @@ web page, the browser engine and the layout prototypes. Every design decision wa
 me in a question-and-answer planning session, recorded in [docs/PLAN.md](docs/PLAN.md),
 [GLOSSARY.md](GLOSSARY.md) and [docs/adr/](docs/adr/). The agent conversation is in
 [transcripts/](transcripts/), with the messages only; the tool calls are left out, and the
-commits record the changes they made. After that conversation, review rounds had three AI models
-(Claude, GPT and Gemini) review the repo read-only against the brief. The last commits fix
+commits record the changes they made. In a second session, appended to the same file, review
+rounds had three AI models (Claude, GPT and Gemini) review the repo read-only against the brief. The last commits fix
 what they found: material claims that ran past the point the Fact sheet gave them for or
 stopped in the middle of an exchange, an unsupported "guards" claim in the example, notes
 misread as "no checks available", Tried moves graded from a second search, and write-up

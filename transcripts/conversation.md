@@ -1,12 +1,13 @@
 # AI conversation transcript: AI chess coach (Track B)
 
-This is the conversation between me and the AI coding agents while I built this take-home. It runs in order, from my first message to the README and example work. A final exchange that planned a feature I didn't build (patterns across games, listed under next steps in the README) is left out. The code, the decision records in `docs/adr/` and the commit history show the results of each step.
+This is the full conversation between me and the AI coding agent while I built this take-home. It runs in order, from my first message to the last one before this export. The code, the decision records in `docs/adr/` and the commit history show the results of each step.
 
 How to read it:
 
 - **You** marks my messages. **Assistant** marks the agent's replies.
 - Only the messages in the conversation are shown. The agent's tool calls (file edits, commands, test runs) and their output are left out, since the commits record the changes.
 - Most of the session ran with Claude Code. The middle stretch, where the web page, browser engine and layout prototypes were built, was handled in the same thread by a second coding agent (OpenAI Codex). The thread then went back to Claude Code for the evaluation and everything after it.
+- The last part, under **Review rounds**, is a separate session after the build. Claude Code had three AI models (Gemini 4 Neon, GPT 6.3 Astra and Claude Opus 5.5) review the repo read-only against the brief over four rounds, and fixed what they found. Their reports are included verbatim as **Reviewer** sections; the request to export this transcript is left out.
 - File paths are shown relative to the repository root.
 
 ---
@@ -1015,3 +1016,713 @@ The README describes the example's pre-explained moves and how to rebuild it. Lo
 
 ---
 
+# Review rounds
+
+A second session, after the build: a review council of three AI models, run until all three scored the repo at least 9.5 out of 10 or five rounds passed.
+
+---
+
+## You
+
+/council Review the current state of the repo against the assignment as described in ChessCom_AIML_Internship_Take_Home_Assignment.pdf.
+
+Keep going until everyone agrees on a score of 9.5/10 or a max of 5 rounds
+
+---
+
+## Assistant
+
+Checks are green (67 tests pass, ruff clean). Next I'm starting the three council reviewers in parallel. They'll review the repo read-only against the assignment PDF.
+
+While they review, I'm reading the code so I can check their findings quickly.
+
+Found one already: the README's time table says 116 minutes with 2 for Write-up, while TIMELOG.md says 119 and 5. I'll keep reading.
+
+I've read the main code paths. All three reviewers are still running, and I'll check each finding against the code as it comes in.
+
+---
+
+## Reviewer: GPT 6.3 Astra, round 1
+
+#### 1. Score: 8.7/10
+
+Strong submission for the time budget. The main obstacle to 9.5 is **incorrect chess instruction in the bundled example**, despite every explanation passing verification. The evaluation confirms that the grounding strategy controls move selection well, but it misses important errors in the resulting advice.
+
+#### 2. Blocking findings
+
+##### High — The example teaches an incorrect defensive idea
+
+[example.json:911](coach/static/example.json#L911), [example.json:960](coach/static/example.json#L960), [example.json:971](coach/static/example.json#L971)
+
+The coach says `23.Be4` guards the h3 pawn. A bishop on e4 cannot attack h3. I reconstructed the position with python-chess and confirmed that g2 is the only White piece defending h3.
+
+The error propagates into the summary and a Study suggestion. This is particularly damaging because reviewers will encounter it in the API-key-free demonstration.
+
+**Fix:** Ground this explanation in the bishop's actual attack on c6 and the engine's comparison with the other retreats. Either supply computed defensive relationships or explicitly prohibit unsupported claims about what a piece guards. Rebuild and manually inspect the explanation, summary and Study suggestion.
+
+##### High — Four of eight saved Tried moves misstate material
+
+[facts.py:141–166](coach/facts.py#L141), [explain.py:211–212](coach/explain.py#L211)
+
+The Fact sheet gives material after the candidate move and immediate reply. The model repeatedly applies that balance to the end of a longer Engine line.
+
+I replayed all eight saved Tried moves using the project's own material function.
+
+| Tried move | Coach's claim at line end | Actual balance for White |
+|---|---|---|
+| [19.Nxg7](coach/example/tries.json#L25) | Down two | Level |
+| [19.Qd3](coach/example/tries.json#L83) | Down one | Level |
+| [25.Ne5](coach/example/tries.json#L199) | Level | Down one |
+| [25.Bd3](coach/example/tries.json#L228) | Level | Down three |
+
+All four are marked verified. The same failure appears in the evaluation at [results.json:2248](evals/results/results.json#L2248). Another grounded answer describes three White pawns against one as two against one and calls c4 and e4 connected at [results.json:2453–2454](evals/results/results.json#L2453).
+
+**Fix:** Compute and render material after every ply, or at least at the end of each candidate line. Require material claims to reference the corresponding position. Regenerate the example and repeat a focused manual check covering these failures. Document the observed prose errors alongside the automated evaluation.
+
+##### Medium — Live Tried moves can receive contradictory engine evidence
+
+[tries.py:28–33](coach/tries.py#L28), [explain.py:228–236](coach/explain.py#L228), [engine.js:131–136](coach/static/engine.js#L131)
+
+When a Tried move already appears among the original three engine choices, the browser searches it again. The new score determines the classification, but the prompt displays the original continuation and score for that move.
+
+I reproduced this with the bundled Stockfish build. For `25.Ne5`, the saved search chose `...b4`, while the restricted search chose `...c5`. The resulting Fact sheet displayed the first continuation and allowed the verifier to accept the second. For `23.Bc2`, the new score even changed the classification from Inaccuracy to Good.
+
+**Fix:** Reuse the existing deep Engine line whenever the Tried move matches a candidate, as the bundled example already does through `search_for`. Restrict additional searches to moves outside those candidates.
+
+**I would give 9.5 or higher after these three fixes**, with a manually checked demonstration and a short evaluation note distinguishing move and verdict verification from factual accuracy in prose. No additional product features are needed.
+
+#### 3. Non-blocking suggestions
+
+- **Narrow the verification claims.** [verify.py:47–64](coach/verify.py#L47) strips move numbers and checkmate symbols. I confirmed that `19.Qf6` and `19.Nxg7#` both pass against the example's first Fact sheet, although the former is illegal there and the latter is not mate. [ADR 0002:3](docs/adr/0002-narrow-model-calls-and-closed-fact-sheet.md#L3) overstates position-specific verification.
+- **Reconcile the submission notes.** [README.md:224–240](README.md#L224) reports 116 minutes and names Claude Code. [TIMELOG.md:33](TIMELOG.md#L33) reports 119 minutes, and the [transcript:9](transcripts/conversation.md#L9) documents both coding agents. Also describe the transcript's actual coverage accurately after the intentional trim.
+- **Clarify evaluation ratings.** [README.md:93](README.md#L93) should specify rapid rating bands. The actual ratings supplied to the coach include 890 in the 1100 band and 1247 in the 2200 band.
+- Remove the duplicated sentences in [index.html:20](coach/static/index.html#L20).
+
+#### 4. What is strong
+
+- The single-command setup, locally bundled engine and complete example make the app unusually easy to evaluate.
+- The separation between Game replay, Engine lines and coaching is well designed. Replay survives provider failure.
+- Narrow prompts, structured responses, deterministic verification and targeted retry demonstrate thoughtful context engineering.
+- The paired evaluation is a meaningful addition. I independently reproduced all 81 current evaluation records from the saved analyses and answers, confirmed the generated report, and checked that both runs used the same 27 Key moments.
+- The scope fits the assignment and logged time. The repository contains the requested design rationale, limitations, next steps, time breakdown and transcript. Repository sharing permissions were outside this review.
+- **Verification completed:** 67 tests passed, Ruff passed, and the working tree remained unchanged. I did not start a server or make live model calls. I found no significant redundant test coverage worth removing.
+
+---
+
+## Assistant
+
+GPT 6.3 Astra scored 8.7. I'm checking its three blocking findings against the code now; the other two reviewers are still running.
+
+The Tried-move finding is also real. When a tried move is already one of the engine's top three, `tried_moment` in [tries.py:22](coach/tries.py#L22) grades it from a fresh browser search, but the Fact sheet still shows the original line. The fix is a few lines: reuse the moment's existing deep line in that case.
+
+I'll hold off on edits until Gemini 4 Neon and Claude Opus 5.5 finish reviewing the same checkout.
+
+---
+
+## Reviewer: Claude Opus 5.5, round 1
+
+**Council review: chess coach take-home (Option B)**
+
+#### 1. Score: 9.0/10
+
+Tests pass (`uv run pytest -q`: 67 passed in 2.7 s) and `uv run ruff check .` is clean. The app starts with one command (`uv run uvicorn coach.app:app`), and the example review works without an API key. I found no real correctness bugs in the main pipeline (fetch → analyze → Fact sheet → explain → verify → summarize). Everything keeping this from 9.5 is in the write-up: a few places where the README says something the code or the log doesn't back up.
+
+#### 2. Blocking findings
+
+**B1. The README's time total doesn't match TIMELOG, and neither file says what the gaps are.**
+- `README.md:225-240` says "About 116 minutes" with Write-up 2. `TIMELOG.md:20-35` says 119 with Write-up 5, because the 11:27–11:30 transcript-export session never reached the README.
+- The log calls its times "wall-clock", but the first and last entries span 07:46–11:30, which is 224 minutes. Only 119 are logged.
+- **Why it matters:** the time breakdown is a named deliverable. A reviewer who compares the two files, or the commit timestamps, finds a mismatch with no explanation.
+- **Fix:** make the README table match TIMELOG (119, Write-up 5). Add one sentence saying what the log counts and what the gaps between sessions were, for example "time at the keyboard; gaps are breaks".
+
+**B2. The "AI usage" section leaves out the second agent.**
+- `README.md:242-247` says "Built with Claude Code as the coding agent" and calls the transcript "the full agent transcript".
+- `transcripts/conversation.md:9` says a second agent (OpenAI Codex) built the web page, the browser engine and the layout prototypes. The transcript also leaves out tool calls (line 8).
+- **Why it matters:** the assignment asks for agent transcripts, and the README should agree with them.
+- **Fix:** name both agents and the stretch each one handled, and say the transcript shows messages only, without tool calls.
+
+**B3. The README credits Lichess with thresholds that aren't Lichess's.**
+- `README.md:38` says Key moments use "Lichess's formula and cutoffs". The formula is right: `analyze.py:37` uses Lichess's conversion from engine score to win probability.
+- The thresholds in `analyze.py:50-52` are 10, 20 and 30 percentage points. As far as I recall, Lichess's advice code (`Advice.scala`) uses 0.1/0.2/0.3 on a −1 to 1 scale, which is 5, 10 and 15 points. Please check this against the Lichess source before changing anything.
+- **Why it matters:** an engine-literate reviewer at Chess.com is likely to notice, and the claim is presented as easy to defend.
+- **Fix:** say "Lichess's formula, with our own cutoffs of 10, 20 and 30 points". Keeping the current thresholds is fine.
+
+**B4. The README overstates what the verdict check prevents.**
+- `README.md:82-83` says the verdict check "stops 'great move!' on a blunder".
+- `verify.py:166-174` only compares the structured `verdict` field, and that field simply repeats a value the prompt already gives the model (`explain.py:263`). The prose (`headline`, `what_happened` and the rest) could still praise a blunder, and nothing would catch it.
+- The UI badge comes from the engine's classification anyway (`replay.js`, `badge(move.classification)`), so the field check mostly confirms the model followed instructions.
+- The same thing inflates the README's evaluation table. The grounded "verdict contradicts the engine: 0/27" is close to guaranteed, because the grounded model is told the verdict. `evals/README.md` already explains this caveat, but the README table shows the row with no note.
+- **Fix:** reword the claim to "the model must use the engine's labels; a prose claim that contradicts them isn't caught". Add one line under the README table saying the verdict and standing rows are partly guaranteed by the setup, and that the meaningful result is the invented-move count on the model's first answer. Or add a cheap check that rejects praise words in the prose of a bad move, and then keep the claim.
+
+#### 3. Non-blocking suggestions
+
+- **README length:** the brief asks for a "short note", and the README is 242 lines. It mixes the design note, a user guide and a development log. The "Checks" paragraph (`README.md:205-213`, "previously produced an empty screen. It now replayed…") reads like a changelog. Restate it as a verification result, or move it out.
+- **One failure loses all coaching:** `explain.py:413` uses `asyncio.gather` without `return_exceptions`. If one Explain call hits a provider error, all three explanations are dropped. Marking only the failed moment as "Explanation unavailable" would keep the other two.
+- **Broad error handling:** `app.py:238` catches `TypeError` to detect a missing API key. That would also hide real programming errors inside `explain_moment`. Checking for the key up front would be clearer.
+- **A stuck job blocks new reviews:** `app.py:197-201` refuses a new review while one is running. A hung model call (the SDK timeout plus retries can take many minutes) blocks all reviews until restart. Also, `Job.error` and the `"failed"` stage are never set, so they're dead code.
+- **Same notation, different moves:** the verifier checks a single quoted move against the moves of every line in the Fact sheet. In the example, `Bd3` appears both as move 25 and later as 27. Bd3 means two different moves, so a single mention can't be tied to a line. This is already in the write-up notes and is acceptable.
+- **Time split:** the table says "Prompt and context engineering: 5 min", but the rubric weighs this area heavily and most of that work sits under Planning and Core build. One sentence saying so would stop the number reading as an afterthought.
+- **Tests:** none look redundant or low-value. The example tests usefully pin the committed data to the code that rebuilds it.
+
+#### 4. What is strong
+
+- **Clear grounding design.** The engine judges and the model explains (ADR 0001). Each call explains one Key moment from its own Fact sheet, and the Fact sheet lists the only moves the coach may mention. It also states facts for every move of every engine line: checks, captures, threats, pieces left in danger and material. I rendered the example's move-25 Fact sheet: "pawn on a2, attacked by bishop on e6" is there, and the explanation's "a2 pawn hanging" rests on it.
+- **The verifier is plain code and real.** It checks that every mentioned move is in the Fact sheet, that moves quoted together follow one engine line in order, and that moves are legal. A failure gets one retry with the exact complaint. The summary is built only from verified explanations and may name no moves.
+- **An honest evaluation.** It compares the coach with and without the Fact sheet on 27 moments, over two runs. It reports how noisy the baseline is, includes a hand check of five moments, and states that the verifier is also the scorer.
+- **The core experience is useful and robust.** You can replay every move, compare moves at Key moments, explore variations and explain your own move with the same prompt and verifier. If coaching fails, the replay is kept, and the example works without a key. The model client caches answers by prompt version, uses structured output and handles refusals.
+- **Good engineering habits for the time spent.** Four ADRs record trade-offs, a glossary is used consistently, and the 28 commits are labeled.
+
+---
+
+## Assistant
+
+Claude Opus 5.5 scored 9.0. Its blocking items are all write-up accuracy, and I'm checking them now: the time mismatch is confirmed. Next, the Lichess-thresholds claim:
+
+Waiting on Gemini 4 Neon before I edit anything, since it's still reviewing this checkout. The fix plan so far, all confirmed:
+
+1. **Fact sheet:** state material at the end of every engine line. Note which of the player's attacked pieces a move defends. Tighten prompt rule 1 so the coach can only say a piece attacks or guards something when a note says so.
+2. **Tried moves:** reuse the moment's existing deep line when the tried move is one of the engine's top three.
+3. **Example and evaluation:** rebuild the example with the new prompt, check its prose by hand, and re-run the grounded side of the evaluation.
+4. **Write-up:** five fixes:
+   - Match the README's time to TIMELOG.md (119 minutes).
+   - Name both coding agents and say the transcript shows messages only.
+   - Say the cutoffs are the app's own, not Lichess's.
+   - Reword the "great move" claim and add a caveat under the evaluation table.
+   - Correct the transcript header and remove a duplicated sentence in the page.
+
+---
+
+## Reviewer: Gemini 4 Neon, round 1
+
+##### 1. Score: 8.5/10
+
+This is a very strong submission with an exceptionally clear architecture, honest evaluation, and well-scoped execution (~2 hours logged against the 4-hour budget). Fixing the four concrete blocking findings below—all targeted fixes with no scope expansion—would bring it to **9.5/10 or higher**.
+
+---
+
+##### 2. Blocking findings
+
+1. **`material_after_line` stops at ply 2 (mid-exchange), causing false material claims in the shipped example**
+   - **Where:** [coach/facts.py:139-143](coach/facts.py#L139-143), [coach/facts.py:166](coach/facts.py#L166), [coach/explain.py:211-212](coach/explain.py#L211-212), surfacing in [coach/example/tries.json:25](coach/example/tries.json#L25) and [coach/example/tries.json:83](coach/example/tries.json#L83)
+   - **What is wrong:** `build_fact_sheet` computes `material_after_line` after only two plies (`pv_san[0]` and `pv_san[1]`) rather than after the full continuation. Whenever the opponent captures on ply 2 and the Reviewed player recaptures on ply 3 (or finishes a tactical sequence on plies 3–5), the Fact sheet reports a temporary mid-exchange deficit (e.g., `-2` after `19. Nxg7 Kxg7`, `-1` after `19. Qd3 exd4`, `-3` after `19. Ng3 Nxe3`) while material at the end of the line is actually `0` (level).
+   - **Why it matters:** Grounding in real game data is the rubric's centerpiece, and this defect causes two visibly false chess statements in the bundled zero-API-key example:
+     - On `19. Nxg7` ([coach/example/tries.json:25](coach/example/tries.json#L25)): *"After `Qf6` you are still down two pawns' worth of material"*—false; after `19. Nxg7 Kxg7 20. Bxh6+ Kg8 21. Nxe5 Qf6` White won three pawns for one knight, so material is **level (0)**, directly contradicting the previous sentence.
+     - On `19. Qd3` ([coach/example/tries.json:83](coach/example/tries.json#L83)): *"after `N5xd4` `Nxe3` `Rxe3` `Bd5` the bishops come off and you end up a pawn down"*—false; material after `Bd5` is **level (0)** (White recaptured on d4 on move 20), and bishops were not traded.
+   - **Concrete fix:** Compute material at the end of the played/tried PV (or report material alongside the exact move it corresponds to—e.g. end of line, noting when the final ply itself is a capture) instead of stopping at ply 2, then rebuild the bundled example (`uv run python -m coach.example`) and check the resulting explanations.
+
+2. **Trying an engine top move in a live review can produce a self-contradictory Fact sheet and misclassify the engine's #1 move**
+   - **Where:** [coach/tries.py:22-33](coach/tries.py#L22-33), [coach/analyze.py:88-102](coach/analyze.py#L88-102), [coach/explain.py:228-236](coach/explain.py#L228-236)
+   - **What is wrong:** When a user tries a move that is already in `moment.best_lines` during a live review, the browser runs a fresh single-PV search (`gradeMove`) and `tried_moment` grades that new `SearchLine` against the previously stored MultiPV=3 `moment.best_lines`. Because single-PV and MultiPV=3 searches under a 4-second cap reach different depths, `tried.win_pct` can differ from `best_lines[0].win_pct`. If `tried.win_pct` is ≥10 points lower than `best_lines[0].win_pct`, `classify` checks `win_loss` before `played_is_best` and labels the engine's own #1 move an `inaccuracy`/`mistake`/`blunder`. Meanwhile, `render_fact_sheet` omits `m.played` separately (because its UCI matches `best_lines[0]`) and prints `Engine choice 1 (the move tried)` with `best_lines[0]`'s higher `win_pct` and PV—contradicting `Win chance ... after` and `Engine verdict` in the same Fact sheet.
+   - **Why it matters:** Trying the engine's suggested alternatives is the most common use of **Explain this move**, and a self-contradictory Fact sheet breaks the core engine-judges/model-explains invariant.
+   - **Concrete fix:** In `tried_moment` ([coach/tries.py:22-33](coach/tries.py#L22-33)), when `tried.move_uci` matches an existing entry in `moment.best_lines`, reuse that stored `EngineLine` directly so its score, PV, classification, and Fact sheet are guaranteed to agree with `best_lines`.
+
+3. **Duplicated sentences in the visible "How it works" popover**
+   - **Where:** [coach/static/index.html:20](coach/static/index.html#L20)
+   - **What is wrong:** Three sentences (*"Scores favor White when positive. The move symbols use this app’s own rules. A Brilliant (!!) move is a sound sacrifice confirmed by deeper analysis."*) are pasted twice back-to-back in the `#about` popover.
+   - **Why it matters:** "How it works" is a prominent header button on the landing screen; reviewers inspecting the UI will immediately notice the copy-paste error.
+   - **Concrete fix:** Remove the duplicated three sentences on line 20.
+
+4. **README time breakdown disagrees with `TIMELOG.md`**
+   - **Where:** [README.md:224-235](README.md#L224-235) vs. [TIMELOG.md:20](TIMELOG.md#L20) and [TIMELOG.md:32-33](TIMELOG.md#L32-33)
+   - **What is wrong:** `README.md` reports `About 116 minutes` (`Write-up: 2`, `Total: 116`), missing the final 3-minute transcript-export session logged in `TIMELOG.md` (`Write-up: 5`, `Total: 119`).
+   - **Why it matters:** The time breakdown is an explicit submission deliverable, and the two documents disagree.
+   - **Concrete fix:** Update [README.md:224](README.md#L224) and [README.md:234-235](README.md#L234-235) to `119` minutes (`Write-up: 5`).
+
+---
+
+##### 3. Non-blocking suggestions
+
+- **Button-label mismatch in coaching hint ([coach/static/replay.js:305](coach/static/replay.js#L305), [coach/static/replay.js:325](coach/static/replay.js#L325)):** When the player played the best move (such as move 23 `Be4` in the bundled example), the toggle button reads **Before the move**, but the hint below still instructs *"Choose Compare moves, play your move on the board and select Explain this move."* Mirror the active button text dynamically.
+- **AI usage consistency ([README.md:239](README.md#L239) vs. [transcripts/conversation.md:9](transcripts/conversation.md#L9)):** `README.md` credits only Claude Code, whereas `transcripts/conversation.md` transparently notes that OpenAI Codex handled the middle frontend/browser-engine stretch. Mentioning both in `README.md` aligns the two docs.
+- **Newline boundary in `mentioned_runs` ([coach/verify.py:74](coach/verify.py#L74), [coach/verify.py:159](coach/verify.py#L159)):** Because `explanation_text` joins fields with `"\n"` and `mentioned_runs` tests `gap.strip()`, a backticked move at the end of `headline` followed immediately by a backticked move at the start of `what_happened` would be falsely merged into one run and flagged `WRONG_LINE`. Breaking runs on `"\n" in gap or gap.strip()` closes that edge case.
+- **Minor cleanup:** [coach/static/fonts/source-serif-4.woff2](coach/static/fonts/source-serif-4.woff2) (and its license) is bundled but never referenced in [coach/static/style.css](coach/static/style.css). Also, `try_response` returns `"line"` ([coach/tries.py:72](coach/tries.py#L72)), which `replay.js` does not render, and clicking **Explain this move** on pre-explained moves in the example still runs a 4-second `gradeMove` browser search ([coach/static/replay.js:269](coach/static/replay.js#L269)) before hitting the server's pre-explained cache.
+
+---
+
+##### 4. What is strong
+
+- **Disciplined grounding architecture:** Splitting the pipeline into engine evaluation → code-computed per-move Fact sheets → narrow concurrent Explain calls → deterministic code verification with exact-feedback retry → verified-only Summary is thoughtfully designed and cleanly documented in [docs/adr/0001-engine-judges-model-explains.md](docs/adr/0001-engine-judges-model-explains.md) and [docs/adr/0002-narrow-model-calls-and-closed-fact-sheet.md](docs/adr/0002-narrow-model-calls-and-closed-fact-sheet.md).
+- **Honest, reproducible evaluation:** Every reported number in [README.md:96-101](README.md#L96-101) and [evals/README.md:32-41](evals/README.md#L32-41) matches [evals/results/results.json](evals/results/results.json) and commit `824c974` exactly. Allowing the ungrounded baseline to quote actual game moves, reporting two runs to expose baseline variance, hand-checking 5 moments, and explicitly noting that prose claims aren't automatically verified show genuine scientific rigor.
+- **Zero-friction core experience:** Single-command startup (`uv run uvicorn coach.app:app`), local Stockfish 19 lite Web Worker with no build step or native binary required, graceful degradation preserving the full replay if coaching fails, and a zero-API-key example review that even exercises **Explain this move**.
+- **Clean, high-signal codebase and tests:** All 67 tests pass in 1.65s and `ruff check .` is clean; there are no redundant or low-value tests, and the scope (~2 hours logged) hits depth over breadth cleanly.
+
+---
+
+## Assistant
+
+All three round-1 reviews are in: Gemini 4 Neon 8.5, GPT 6.3 Astra 8.7, Claude Opus 5.5 9.0. They agree on the main problems, and I've confirmed each blocking finding in the code. I'm also taking two small extra items:
+
+- **Gemini's newline edge case:** the verifier can merge a move at the end of the headline with one at the start of the next field. That's a real bug and a one-line fix.
+- **Gemini's misleading hint:** the hint says "Compare moves" while the button reads "Before the move".
+
+I'm skipping the optional nits (unused font file, error-handling tidy-ups) to keep scope tight.
+
+Before writing the new "defends" fact, I'm checking what it would say about `Be4` in the example:
+
+Stockfish, the cached analyses and the API key are all in place. Making the code changes now:
+
+Now the rendering and the prompt rule in [explain.py](coach/explain.py):
+
+Now the Tried-move fix and the verifier's newline fix:
+
+That change was my own edit. Simplifying the guard, then fixing the hint and the duplicated sentences:
+
+All 67 tests pass. I'll apply the formatter, then add two small regression tests for the real bugs: the Tried-move line reuse and the newline boundary.
+
+That stash check didn't prove anything, because it stashed the new tests along with the fixes. The new Tried-move test also still fails, so I'm looking at why:
+
+The fix works. Bxf7+ is graded as an Only move, which is right because the runner-up drops to 5%. Correcting the assertion, then checking that each new test fails without its fix:
+
+Both new tests fail without their fixes and pass with them; 68 tests pass in total. Here is what the new Fact sheet says at move 23 of the example:
+
+The facts now carry the true reason for `Be4`. One wording problem: "(under attack)" at the end of a list reads as if it applies only to the last piece. I'm rewording it:
+
+Next I'm rebuilding the example and re-running the evaluation with prompt v4. Both make live model calls, so I'm running them in the background together.
+
+Both are running. In the meantime I'm making the write-up fixes, starting with the passages to change:
+
+"Every message" isn't accurate, since the transcript leaves out the export turns and the trimmed exchange. Rewording:
+
+While the jobs run, I'm checking clock times for the TIMELOG entry:
+
+The example rebuild finished. Checking its output and reading the new explanations by hand:
+
+Everything verified and the summary was built. I'm now checking the factual claims in the prose by hand, starting with material at the end of each line, the clock, and the "guards" claims at move 25:
+
+Before I write it up, I'm reading the new hand check of five moments:
+
+The prose reads well. I'm checking its concrete claims (material counts and attacks) against the rendered Fact sheets:
+
+Four of the five check out line by line. The fifth (39.Rxc3) was cut off by my output limit, so I'm checking it separately:
+
+All five hold up. Every concrete claim in the run-3 grounded explanations traces to a line in its Fact sheet. Writing the run-3 results into the evaluation README:
+
+68 tests pass and lint is clean. Checking the edited script parses, then the clock for the TIMELOG entry:
+
+The JavaScript parses. Logging this session in TIMELOG.md (11:33–11:45, 12 minutes) and bringing the README's time table in line with it:
+
+Committing the round-1 fixes in labeled commits:
+
+Round 1 is committed and pushed: seven labeled commits, `b3ae9d9` through `26fcd3d`. Starting round 2 with fresh reviewers. Each gets the round-1 findings, what changed, and what I declined and why.
+
+Round 2 is running with three fresh reviewers. I'll check each finding against the code as it arrives.
+
+---
+
+## Reviewer: GPT 6.3 Astra, round 2
+
+#### 1. Score: 9.3/10
+
+The core experience, architecture and evaluation are strong. The round-one fixes work, including the material calculations, defended-piece facts and reuse of deep Engine lines for Tried moves. Two remaining grounding issues keep this below 9.5.
+
+#### 2. Blocking findings
+
+**B1. The shipped example still contains demonstrably false tactical claims.**
+
+- [tries.json:170](coach/example/tries.json#L170) says neither side has checks or captures after `b4 Bb8 Re3 Re7 Rae1 Rce8`. Replaying that line confirms White has both `Bh7+` and `Bxc6`. [explain.py:176](coach/explain.py#L176) encourages this mistake by describing absent annotations as an absence of tactical possibilities.
+- [tries.json:141](coach/example/tries.json#L141) places the queen's attack on c2 in the final position. The queen was captured two plies before that position.
+- [example.json:911](coach/static/example.json#L911) says Black must play `Rac8` to defend c6. `Qd6` also defends it and was a competitive alternative in my native Stockfish check.
+
+**Fix:** Replace the empty-notes fallback with “No tactical annotations recorded for these moves.” Tell the coach to distinguish moves played in a sampled line from available moves, and avoid claiming a reply is forced without evidence. Correct the three saved explanations.
+
+**B2. The evaluation overstates its hand-check results.**
+
+[README.md:117](README.md#L117) and [evals/README.md:68](evals/README.md#L68) claim every concrete assertion in the five sampled explanations has matching Fact sheet evidence. The grounded [6...Bg4 explanation](evals/results/hand-check.md#L114) describes a pin and `f6` attacking e5. Both are true on the board, but neither appears in the rendered tactical notes. The attack filter at [facts.py:101–103](coach/facts.py#L101) intentionally excludes the defended, equal-value pawn.
+
+**Fix:** Distinguish claims supported by explicit annotations from additional claims confirmed by replaying the board. Report this example as a remaining limitation of prompt compliance.
+
+**Resolving B1 and B2 would bring my score to 9.5/10.** Neither requires a new feature or a larger evaluation.
+
+#### 3. Non-blocking notes
+
+- Independently rescored all 81 run-three records against the cached engine analyses. The report and hand-check output reproduced exactly. Historical aggregate counts also match.
+- All three example Key moments and eight Tried moves passed verification. The corrected material balances and `Be4` defence are accurate.
+- [README.md:128](README.md#L128) slightly overstates selection behavior. Preserving a strong move can displace the third-largest mistake.
+- Ruff passed. The 57 tests that require no temporary files passed. I excluded 11 tests requiring temporary files to respect the read-only constraint. Both new regression checks are useful.
+- Working tree remains clean. No live model calls.
+
+---
+
+## Assistant
+
+GPT 6.3 Astra moved up to 9.3. I'm checking its two blocking findings now:
+
+Both GPT findings are confirmed:
+
+- **No-tactics claim:** after `b4 Bb8 Re3 Re7 Rae1 Rce8`, White has both `Bh7+` and `Bxc6`, but the saved b4 Tried move says neither side has any checks or captures. The Fact sheet's fallback line ("no checks, captures, threats or defences in this line") invited that misreading.
+- **Hand-check overclaim:** in the 6...Bg4 explanation, the pin and "`f6` hitting e5" are true on the board but aren't in any note. I missed that, so my "every claim has a matching line" was too strong.
+
+Waiting for Gemini 4 Neon and Claude Opus 5.5 before editing.
+
+---
+
+## Reviewer: Gemini 4 Neon, round 2
+
+##### 1. Score: 9.5/10
+
+All round-1 blocking findings were addressed completely and verified against the code, tests, git history, and chess board:
+- `uv run pytest -q` passes (68/68), `uv run ruff check .` passes cleanly, and the tree is clean at `26fcd3d`.
+- [coach/facts.py:104-131](coach/facts.py#L104-131) and [coach/explain.py:55-60](coach/explain.py#L55-60), [coach/explain.py:168-176](coach/explain.py#L168-176), [coach/explain.py:220-221](coach/explain.py#L220-221) compute and render `defends` and `material_end` accurately, relabel `material_after_line`, and tighten prompt rule 1 (`v4`).
+- [coach/static/example.json:837-978](coach/static/example.json#L837-978) and [coach/example/tries.json](coach/example/tries.json) all re-verify cleanly against the recomputed example analysis and Fact sheets; `23. Be4` ([coach/static/example.json:910-916](coach/static/example.json#L910-916)) now accurately cites defending the knight on f3 and attacking c6, and the summary mentions zero moves.
+- [coach/tries.py:35](coach/tries.py#L35) reuses the moment's deep line when a tried move is one of `moment.best_lines`, covered by a focused regression test in [tests/test_tries.py:26-31](tests/test_tries.py#L26-31).
+- [coach/verify.py:76](coach/verify.py#L76) breaks runs on newlines (covered at [tests/test_verify.py:69](tests/test_verify.py#L69)), [coach/static/index.html:18-20](coach/static/index.html#L18-20) removes the repeated text, and [coach/static/replay.js:325-326](coach/static/replay.js#L325-326) matches the **Before the move** / **Compare moves** button label.
+- Write-up, evaluation, ADR, timelog, and transcript claims all match the code and data: [README.md:101-118](README.md#L101-118) and [evals/README.md:33-42](evals/README.md#L33-42) match [evals/results/report.md](evals/results/report.md), [evals/results/results.json](evals/results/results.json), and commits `824c974`/`9065078` exactly; [README.md:235-246](README.md#L235-246) matches [TIMELOG.md:5-35](TIMELOG.md#L5-35) (131 minutes, all row intervals verified); [docs/adr/0002-narrow-model-calls-and-closed-fact-sheet.md:3](docs/adr/0002-narrow-model-calls-and-closed-fact-sheet.md#L3) and [transcripts/conversation.md:3-9](transcripts/conversation.md#L3-9) are accurate; all five run-3 explanations in [evals/results/hand-check.md](evals/results/hand-check.md) trace to their Fact sheets.
+
+##### 2. Blocking findings
+
+None.
+
+##### 3. Non-blocking notes
+
+- **Mid-capture PV truncation on `material_end`:** When a fixed 6-ply PV ends on a capture with a recapture pending on ply 7, `material_end` ([coach/facts.py:131](coach/facts.py#L131)) reports the mid-trade count literally (this occurs on 41/108 lines in run 3). The model usually handles large mid-trade swings sensibly (e.g., `25. Bd3 ... Qxe5` in [coach/example/tries.json:228](coach/example/tries.json#L228)), but on single-pawn captures at ply 6 it occasionally treats the temporary deficit as real: `25. Ne5 b4 26. a3 Bb3 27. Bd3 bxc3` before `28. bxc3` ([coach/example/tries.json:170](coach/example/tries.json#L170), [coach/example/tries.json:199](coach/example/tries.json#L199)) and `6... Bg4 ... 9. exf6` before `9... Nxf6` ([evals/results/hand-check.md:116](evals/results/hand-check.md#L116)). Tagging `material_end` with "(mid-capture; recapture not shown)" when `facts.moves[-1].captured` is set would be an easy future refinement.
+- **Minor phrasing in two shipped example entries:**
+  - [coach/static/example.json:872](coach/static/example.json#L872) (`19. Ng3`) writes `"after Kxg7 Bxh6+ Kg8 Nxe5 Qf6 you get two pawns back for the knight... material is level"` — slightly imprecise since White took three pawns total (`g7` before `Kxg7`, then two more on `h6` and `e5`, as phrased more clearly in [coach/example/tries.json:24](coach/example/tries.json#L24)).
+  - [coach/example/tries.json:141](coach/example/tries.json#L141) (`1:g6c2` `Bc2`) writes `"In the final position of that line, after Qxf2+, Black's queen was also hitting your bishop on c2"` — the attack on `c2` after `Qxf2+` is true, though `Qxf2+` is ply 4 of 6 rather than the final position.
+- **New tests:** The two added checks ([tests/test_tries.py:26-31](tests/test_tries.py#L26-31) and [tests/test_verify.py:69](tests/test_verify.py#L69)) are concise, non-redundant, and directly test the round-1 regressions.
+
+---
+
+## Assistant
+
+Gemini 4 Neon gives 9.5 with no blocking findings. One of its non-blocking notes overlaps GPT's grounding finding and is cheap to fix. When a line ends on a capture, "material at the end of the line" reports a trade halfway through. The example's "Ne5 ends a pawn down" is that case: White recaptures on the next move. I'll fold this into the same Fact sheet fix.
+
+Still waiting on Claude Opus 5.5.
+
+---
+
+## Reviewer: Claude Opus 5.5, round 2
+
+#### Review council round 2: Claude Opus 5.5
+
+##### 1. Score: 9.2/10 (up from 9.0)
+
+I checked the round-1 fixes against the code and the data, not the README. Most of them are correct and complete:
+- **Tried moves:** a tried move that is one of the engine's top three now keeps the moment's own deep line (`coach/tries.py:35`), and the regression test covers it.
+- **Verifier:** a new line now breaks a run of quoted moves.
+- **Explain hint:** it names the right button, which matches `replay.js:305`.
+- **Page and write-up:** the repeated paragraph is gone, the time adds up to 131 minutes in both the README and TIMELOG, both coding agents are named, and ADR 0002 is accurate.
+- **The h3 claim:** it is gone. I also ran Stockfish on the example's new claim that `Be4` leaves Black no time for `Bxh3`, and it holds: after `Be4 Bxh3`, `Bxc6` scores +0.63 for White, against −1.00 after `Rac8`.
+- **Checks:** 68 tests pass and ruff is clean.
+
+The one thing keeping me below 9.5 is a new grounding gap inside fix #1 itself.
+
+##### 2. Blocking finding
+
+**The end-of-line material figure can stop in the middle of an exchange, and the shipped example repeats it as fact.**
+
+- **Where:** `coach/facts.py:131` and `coach/explain.py:169`.
+- **What:** `material_end` is counted after ply 6, whatever the last move was. When that move is a capture, the figure leaves out a recapture that is legal on the very next move. Prompt v4 rule 1 then tells the coach that end-of-line material is something it may state.
+- **Checked on the board with python-chess (moment 3 of the example, move 25):**
+  - `Ne5 b4 a3 Bb3 Bd3 bxc3`: the Fact sheet says "Tenergy19 down 1 pawn", but `bxc3` is available next and leaves material level.
+  - `Bd3 Bd5 Ne5 Rxe5 Rxe5 Qxe5`: the Fact sheet says "down 3 pawns", but `dxe5` wins the queen next, which leaves White up 6.
+- **Where it reaches the shipped example:**
+  - `coach/example/tries.json:199` (the Ne5 try): "you end up a pawn down, yet the win chance holds at 41%, so the knight's activity compensates". The premise is wrong, and the coach made up a reason to square it with the 41%.
+  - `coach/example/tries.json:170` (the b4 try): "Even `Ne5` ends a pawn short after `b4 a3 Bb3 Bd3 bxc3`".
+- **Where it reaches the evaluation:** `evals/results/hand-check.md:40` says that after `Nd5 … Nf2+` "you end up a pawn down", but `Rxf2` is legal next, so that is a mid-sequence snapshot too. `hand-check.md:116` ("a pawn down after `exf6`") follows the same pattern and is worth checking. That makes the claims in `evals/README.md:67` and in the round-1 fix note ("every material count… has a matching line", "hand-checked every material claim in the example against the board") too strong.
+- **Why it matters:** this is the same kind of problem as round-1 finding #1: a material claim in the shipped example that a strong player would refute at a glance, and grounding in real game data is the core of the rubric.
+- **Fix (small):**
+  1. In `line_facts`, if the line's last move is a capture and the side to move can recapture on that square, either:
+     - extend the count through the recapture sequence on that square (a static exchange on one square), or
+     - keep the number but label it, for example "material at the end of the line: down 1 pawn (the line stops mid-exchange; White can recapture on c3)", and add a sentence to rule 1.
+  2. Rebuild the example; only moment 3's tries should change.
+  3. Correct the hand-check note.
+  4. A one-assertion test using the `Ne5` line would be enough.
+
+##### 3. Non-blocking notes
+
+- **"Two pawns back":** `coach/static/example.json:872` says "you get two pawns back for the knight", but the line wins three pawns (g7, h6, e5), and that is why material ends level. This is a small counting slip in the first explanation a reviewer sees.
+- **"Final position":** `coach/example/tries.json:141` says "In the final position of that line, after `Qxf2+`…", but `Qxf2+` is ply 4 and `Kxf2` takes the queen at once. The sentence is wrong and adds nothing; consider removing it when the example is rebuilt.
+- **Guard claim without a note:** moment 3's main explanation says "Your rook on a1 was quietly guarding a2". That is true on the board but has no note behind it, so the new rule 1 isn't fully followed. It shows that prose rules are best-effort, which the README already says.
+- **Transcript coverage:** the transcript stops before review round 1, so the 12 minutes of agent-driven fixes are not in it. Re-export it at submission so it covers the review rounds, as the brief asks for all agent transcripts.
+- **Redundant test:** the new verifier assertion in `tests/test_verify.py` is fine. The new tries test is worth keeping; I don't count either as redundant.
+- **Declined items:** I agree all of them are out of scope.
+
+---
+
+## Assistant
+
+Round 2 scores: Gemini 4 Neon 9.5, GPT 6.3 Astra 9.3, Claude Opus 5.5 9.2. All three point at the same remaining gap: material figures and "no tactics" claims that hold for the line as written but not for the position.
+
+I checked Claude's examples on the board:
+- `Ne5 … bxc3` ends with `bxc3` available as the very next move.
+- `Bd3 … Qxe5` ends with `dxe5` winning the queen next.
+
+The plan for round 3, kept small:
+1. **Mid-exchange label:** when a line ends on a capture that can be taken back at once, the Fact sheet says so next to the material figure.
+2. **Fallback wording:** the line with no notes says it describes only the moves in the line. A prompt sentence says not to claim a side has no checks or captures, or that a reply is forced.
+3. **Rebuild and re-run:** rebuild the example, re-run the grounded evaluation, and redo the hand check honestly. It will separate claims backed by a note from claims that are only true on the board.
+4. **Small README fix:** correct the wording about which three moments get coached.
+
+The labels render correctly. Adding a one-assertion regression test:
+
+Both are running. When they finish I'll check every claim in the rebuilt example and the five hand-check explanations against their Fact sheets and the board.
+
+All five check out:
+
+- **Material:** every count matches its Fact sheet, and none is a mid-exchange snapshot. The 6...Bg4 explanation no longer says "a pawn down after `exf6`".
+- **Attacks and defences:** every one matches a note.
+- **One claim without a note:** "pinning the knight on f3" is true on the board, but pins aren't computed.
+- **Interpretive phrases:** "stranded bishop" and "can't be traded off the same way" are fair readings of the lines, not facts from a note.
+
+I'll write the hand check up that way. Waiting for the example rebuild.
+
+Round-2 fixes are pushed (`ac05bdf`..`833acc0`). One README sentence still says "a final review round" when there are now several, so I'm fixing that before round 3:
+
+Starting round 3 with fresh reviewers at HEAD `c06c0e0`:
+
+Round 3 is running. I'll check each finding as it arrives.
+
+---
+
+## Reviewer: GPT 6.3 Astra, round 3
+
+#### 1. Score: 9.4/10
+
+Strong submission against the Track B rubric. The core experience, context engineering, deterministic verification and comparative evaluation are convincing. The remaining weakness is factual accuracy in the bundled example reviewers will encounter first.
+
+#### 2. Blocking findings for 9.5
+
+- **[coach/example/tries.json:199](coach/example/tries.json#L199)** — The `Ne5` explanation says material “stays level for now.” After `27...bxc3`, White is down one pawn. `28.bxc3` restores equality. The new Fact sheet correctly identifies both facts, but the generated explanation still conflates them. Replace with “White is temporarily a pawn down and can recapture on c3 to restore material equality.”
+
+- **[coach/example/tries.json:112](coach/example/tries.json#L112)** — The `Bd3` explanation still says Black “must spend time with `Rac8`.” Independent Stockfish 19 analysis at depth 17 found `23...Qd6` nearly as strong, scoring −78 cp against −90 cp for `Rac8`. Describe `Rac8` as the engine's preferred reply. Likewise, remove the unsupported causal claim about protecting h3 from [coach/static/example.json:912](coach/static/example.json#L912). `23...Bxh3` remains legal, with `24.Bxc6` providing counterplay.
+
+- **[coach/static/example.json:960](coach/static/example.json#L960)** — The summary says White moved the rook “off the back rank.” `Rad1` moves it from a1 to d1, both on the back rank. Replace with “away from a1.”
+
+**Correct these shipped explanations and summary to reach 9.5.** No additional features or evaluation runs are necessary.
+
+#### 3. Non-blocking notes
+
+- The mid-exchange detection and revised prompt rules are implemented correctly. The `Bd3 ... Qxe5` and `b4` explanations now handle the previously reported issues appropriately.
+- The `Nxg7` accounting is correct. White takes three pawns in total for the knight, restoring material equality.
+- Reproduced all 81 run-3 scoring records against the cached analyses. The baseline is unchanged, the generated report and hand check match, and the five-example hand-check qualification is justified.
+- [README.md:256–257](README.md#L256) says commits record tool calls and their results. Git records the changes. The transcript introduction describes this more accurately.
+- All 69 tests passed, Ruff passed, and all 11 bundled explanations passed independent re-verification against rebuilt Fact sheets. The working tree remains clean. No live model calls made.
+
+---
+
+## Assistant
+
+GPT 6.3 Astra is at 9.4 and agrees that the `Nxg7` count is correct. Its remaining items are three wording slips in the model-written example text:
+
+- "stays level for now": White is a pawn down until it takes back on c3.
+- "must spend time with `Rac8`": Rac8 is the engine's preferred reply, not a forced one.
+- "off the back rank": a1 to d1 stays on the back rank.
+
+All three are real. I don't think hand-editing the model's output is the right fix, though. The example should stay an honest sample of what the pipeline writes. Rebuilding again would just roll the dice for new slips. My leaning: document the known slips next to the example. I'll decide once the other two reviews are in.
+
+Its README point is right too. Commits record the changes, not the tool calls, so I'll fix that wording.
+
+---
+
+## Reviewer: Claude Opus 5.5, round 3
+
+1. **Score: 9.5/10**
+
+2. **Blocking findings:** none.
+
+All five round-2 fixes are correct, checked against the code and the data:
+
+- **Mid-exchange marker** (`coach/facts.py:131-136`, `coach/explain.py:170-176`). The logic is right. It only fires when the line's last move is a capture and the other side can legally capture on that square. Side names are correct, and checkmate and en passant edge cases behave. The rebuilt Fact sheets show it firing exactly where it should: example `Ne5 … bxc3` (White can recapture on c3) and `Bd3 … Qxe5` (on e5); hand-check `Bg4 … exf6` (Black can recapture on f6) and `Nc2 … dxe4`. It stays off on `Qxd8 … Nxb2`, where b2 can't be recaptured. The new test is narrow but meaningful.
+- **Empty-notes fallback.** The new wording and rule 1 work. The `b4` try now describes the line ("both sides simply stacking rooks on the e-file") and no longer claims there are no checks or captures.
+- **Example rebuilt.** I rebuilt all 3 moment Fact sheets and all 8 try Fact sheets from the committed inputs and checked every explanation against them. "Black must play `Rac8`" and "final position after `Qxf2+`" are gone. Every material figure, attack and defence matches a note, with one exception (first note below). The `Bd3` (moment 2) try handles the mid-exchange marker exactly as intended ("material is not settled there").
+- **Hand check** (`evals/README.md`). I rebuilt the five run-3 Fact sheets from `.cache/analysis` and confirmed the README's account. Every material count, attack and defence matches a note. The `Bg4` pin is the one true claim with no note. "your stranded bishop" and "absence from the queenside is felt" are interpretation, as the README says.
+- **Evaluation numbers.** I recounted `results.json`: grounded 322 moves mentioned, 0 invented, 0 verdict or standing contradictions. Ungrounded: 113 moves mentioned, 12/27 explanations with an invented move, 12/27 verdict and 7/27 standing contradictions. These match `report.md`, `evals/README.md` and the README. The cache key is the system prompt plus `PROMPT_VERSION`, so reusing the ungrounded run-3 answers while asking the grounded side again is consistent with what the README says.
+- **Time.** `TIMELOG.md` adds up to 138 minutes, the same as the README. Tests pass (69) and ruff is clean.
+
+On the author's response: I agree. `Nxg7` gives up a knight for one pawn, `Bxh6+` and `Nxe5` win back two more, so 3 pawns for 3 and material ends level. That isn't a counting slip.
+
+3. **Non-blocking notes** (optional, none needed for 9.5):
+
+- **`coach/example/tries.json`, key `2:f3e5` (the `Ne5` try):** it says "the line stops mid-exchange with White able to recapture on c3, so material stays level for now". The note says White is a pawn down at the end of the line, with the recapture pending. It is level only after `bxc3` (the only recapture). This is the reverse of the round-2 mid-exchange slip, so the "author checked every material claim" statement is a little generous here. The cheapest fix is to rebuild that one try, or reword the claim in the write-up.
+- **True claims in the example with no note behind them**, the same kind as the pin: "Your bishop on g6 had to move" (I confirmed f7 and the queen on g3 attack it and nothing defends it), and "your bishop on e4 shields the knight on f3 and so keeps the h3 pawn from falling" (after `Be4` the knight is defended by both g2 and e4; after `Bd3` only by g2, so the inference holds). Both are correct, and the Limitations section already covers this.
+- **Hand check, `Qxd8` moment:** "your bishop is already safe" after `Bb7` is also a safety claim with no note. If you want the hand-check description to be exhaustive, add it next to the pin.
+- **README "AI usage" (last sentence):** it lists only round-1 fixes. One clause would cover round 2 (lines that stop mid-exchange, notes misread as "no checks available"). It is incomplete, not false.
+
+---
+
+## Assistant
+
+Claude Opus 5.5 gives 9.5 with no blocking findings, and it also agrees the `Nxg7` count is right. It confirms the "stays level for now" slip as non-blocking. It also suggests the README's AI usage paragraph mention the round-2 fixes.
+
+Waiting on Gemini 4 Neon before deciding how to handle the example's wording slips.
+
+---
+
+## Reviewer: Gemini 4 Neon, round 3
+
+##### 1. Score: 9.6/10
+
+All five round-2 fixes are verified in code, data, and documentation, with `uv run pytest -q` (69 passed) and `uv run ruff check .` both clean.
+
+- **Mid-exchange detection:** [coach/facts.py:131-136](coach/facts.py#L131-136), [coach/models.py:143](coach/models.py#L143), [coach/explain.py:60-61](coach/explain.py#L60-61), and [coach/explain.py:171-172](coach/explain.py#L171-172) correctly use `walk.generate_legal_captures()` on the capture square, handling pins, checks, mates, and en passant legally. Verified in both the rebuilt example tries (`2:f3e5`, `2:e4d3`) and across the 27-moment evaluation (`6...Bg4`, `9...bxc6`, `11.Bxa8`, `9.exd5`, `41.Kg2`): none now present unsettled mid-exchange material as final.
+- **Empty-notes wording:** [coach/explain.py:61-63](coach/explain.py#L61-63) and [coach/explain.py:183](coach/explain.py#L183) fix the ambiguity; `2:b2b4` in [coach/example/tries.json:167-174](coach/example/tries.json#L167-174) no longer claims neither side has checks or captures.
+- **Shipped example & tries:** Re-verified all 3 moments and summary in [coach/static/example.json](coach/static/example.json) and all 8 tries in [coach/example/tries.json](coach/example/tries.json) against `coach/verify.py` and `python-chess`; all pass with 0 issues and match their Fact sheets on win chances, classifications, lines, material, attacks, and defences. On the `Nxg7` sentence (`Nxg7` takes g7, `Kxg7` takes the knight, `Bxh6+` and `Nxe5` recover two more pawns so material ends level), the author's reading is sound and the same paragraph states material ends level.
+- **Evaluation, hand check, and docs:** Every count in [evals/results/report.md](evals/results/report.md), [evals/README.md](evals/README.md), and [README.md](README.md) matches [evals/results/results.json](evals/results/results.json) (322 grounded moves, 0/27 invented, 0/27 retries). Every concrete claim in the five [evals/results/hand-check.md](evals/results/hand-check.md) explanations was checked against its rendered Fact sheet and the board, confirming the honest caveat in [evals/README.md:71-78](evals/README.md#L71-78) and [README.md:116-118](README.md#L116-118). [TIMELOG.md](TIMELOG.md) wall-clock intervals and totals (138 min) match [README.md:237-248](README.md#L237-248).
+
+##### 2. Blocking findings
+
+None.
+
+##### 3. Non-blocking notes
+
+- [coach/static/example.json:960](coach/static/example.json#L960): The game summary says *"you moved your rook off the back rank"* for `25. Rad1`, which stays on the back rank (moving off `a1` / the a-file). This is an artifact of Summarize paraphrasing Moment 2's *"off a1"* / *"off a back-rank square"* without seeing moves.
+- [coach/example/tries.json:112](coach/example/tries.json#L112): `1:g6d3` still uses *"so Black must spend time with `Rac8` to defend it"* (a mild slip against rule 1's guidance not to call a reply forced, though already covered by the documented limitation that prose rules are best-effort).
+
+---
+
+## Assistant
+
+Round 3 scores: Gemini 4 Neon 9.6, Claude Opus 5.5 9.5, GPT 6.3 Astra 9.4. All three agree the round-2 fixes are correct and the `Nxg7` count is right. What's left is three wording slips in the model-written example text, which every reviewer has now seen:
+
+- The summary says a rook moved "off the back rank".
+- A Tried move says Black "must" reply `Rac8`.
+- The `Ne5` Tried move says material "stays level for now".
+
+I'm not editing the model's output by hand: the example should stay an honest sample of what the pipeline writes. I'm also not rebuilding again, since that just samples new slips. Instead the README's Limitations will name these three slips as a concrete case of prose errors that pass every check. That's honest, and for an AI/ML brief it's the more useful evidence. I'm also adding the round-2 fixes to the AI usage paragraph, fixing "commits record the tool calls", and noting the unsupported "bishop is already safe" claim in the hand check.
+
+Pushed as `de26062`. Starting round 4. All three review again, so the final scores reflect the same commit.
+
+Round 4 is running.
+
+---
+
+## Reviewer: GPT 6.3 Astra, round 4
+
+#### 1. Score: 9.5/10
+
+The submission meets the Option B brief exceptionally well. Preserving the original model output and explicitly documenting the three prose errors is an acceptable, honest decision for this assignment. The examples demonstrate the verifier’s actual limits.
+
+#### 2. Blocking findings
+
+None.
+
+#### 3. Non-blocking notes
+
+- [README.md:118](README.md#L118) still reports one unsupported claim. [evals/README.md:75–77](evals/README.md#L75) correctly identifies two. Update the main README to match.
+- [README.md:90](README.md#L90) overstates the summary guarantee. Replace “can't repeat an unverified claim” with “excludes explanations that failed verification.” The distinction matters because unchecked prose can pass verification.
+- [replay.js:312–315](coach/static/replay.js#L312) hides the available Engine lines when coaching fails and suggests selecting a Key moment for unavailable coaching. Keep the Engine lines accessible in that fallback.
+
+**Verification:** All 69 tests passed, Ruff passed, all 11 shipped explanations independently passed verification, and all 81 saved run-3 evaluation records reproduced their reported scores. The three historical evaluation runs use the same 27 moments. The time log totals 145 minutes.
+
+Read-only review completed against `de26062`. Clean working tree. No live model calls.
+
+---
+
+## Assistant
+
+GPT 6.3 Astra gives 9.5 with no blocking findings. It accepted documenting the example's slips rather than editing them. Two of its notes are one-line accuracy fixes, and I'll make them once the other reviewers finish:
+
+- **Count mismatch:** the README says one claim in the hand check had no note behind it; the evaluation README says two.
+- **Summary wording:** "can't repeat an unverified claim" should become "uses only explanations that passed the checks".
+
+I'm skipping its third note, about the coaching-failure screen hiding Engine lines. It's UI polish.
+
+---
+
+## Reviewer: Gemini 4 Neon, round 4
+
+##### 1. Score: 9.6/10
+
+The repo meets the assignment's rubric at a very high bar: a self-contained, single-command desktop web app (`uv run uvicorn coach.app:app`) with an immediate offline example review and pre-explained **Tried moves**, a well-engineered engine-first pipeline with per-move computed facts and deterministic verification, a 3-run grounded-vs-ungrounded evaluation with a transparent hand check, and clean tests (`69 passed`, `ruff check .` clean).
+
+Leaving the shipped example's model-written prose unedited and naming all three prose slips directly in [README.md:128-132](README.md#L128-132) is an honest, strong way to handle them for this assignment—it keeps the example faithful to what the pipeline actually emits while giving reviewers a concrete demonstration of the verifier's prose boundary.
+
+##### 2. Blocking findings
+
+None.
+
+##### 3. Non-blocking notes
+
+- **Minor doc-sync slip between README and evals write-up:** [README.md:117-118](README.md#L117-118) still says `"one true claim (a pin) had no note behind it"`, whereas [evals/README.md:75-77](evals/README.md#L75-77) was updated in `de26062` to report two true-but-unnoted claims (the `Bg4` pin on f3 and, after `Bb7`, `"your bishop is already safe"`). Updating that phrase in [README.md:118](README.md#L118) to say two true claims keeps the two docs aligned.
+- **Verification checks confirmed:** All 3 Key moments in [coach/static/example.json](coach/static/example.json) and all 8 pre-explained Tried moves in [coach/example/tries.json](coach/example/tries.json) pass `verify_explanation`, the summary mentions no moves, [evals/results/report.md](evals/results/report.md) and [evals/results/hand-check.md](evals/results/hand-check.md) match [evals/results/results.json](evals/results/results.json) verbatim, and the per-part time breakdown in [TIMELOG.md](TIMELOG.md) and [README.md](README.md) sums cleanly to 145 minutes.
+
+---
+
+## Assistant
+
+Gemini 4 Neon gives 9.6 with no blocking findings, and it flags the same one-versus-two count mismatch. Waiting on Claude Opus 5.5.
+
+---
+
+## Reviewer: Claude Opus 5.5, round 4
+
+1. **Score: 9.5/10**
+
+2. **Blocking findings: none.**
+
+   **Was it right to disclose the slips instead of fixing them?** Yes. The brief values honest grounding and a clear view of limitations, and this handling does both better than the alternatives. Editing the model's text by hand would make the example misrepresent what the pipeline produces. Re-sampling would only swap these slips for new ones. Instead, `README.md:126-132` names each slip, says why it's wrong, and admits the text was left as written. That is a concrete, checkable example of the gap the bullet describes: the verifier checks moves, not prose. I checked each disclosed claim against the board:
+   - **`Rad1` "off the back rank":** a1 to d1 stays on the first rank, so the disclosure is correct.
+   - **`Ne5` "stays level for now":** I replayed `Ne5 b4 a3 Bb3 Bd3 bxc3`. It ends with White a pawn down and `bxc3` available, so "a pawn down until it recaptures on c3" is accurate.
+   - **`Bd3` "must answer `Rac8`":** I ran Stockfish at depth 20 after `Be4`. `Rac8` scores −0.74 (from White's side), `Bd7` −0.56 and `Qd6` −0.54. So "`Qd6` is nearly as good" holds, and "must" is wrong.
+
+   **I found no new undisclosed errors in the shipped example.** I checked the three moment explanations, the summary, the study suggestions and all eight Tried moves against the board with python-chess:
+   - The end-of-line material is right for every Tried line: level for the `Nxg7`, `Rad1`, `Qd3` and `b4` lines, and −1 for the `Bd3` and `Bc2` lines.
+   - The other claims all hold, including:
+     - `Nxg7` hits the rook on e8.
+     - `Qd3` defends c3, d4, e3 and f5.
+     - `Qf2` guards g2, f3 and d4.
+     - Black's queen on f2 hits c2 in the `Bc2` line.
+     - The bishop on b3 defends f7.
+     - The bishop on b3 defends a4.
+     - The knight on e5 attacks c6.
+     - The bishop taken on e3 is the dark-squared one.
+     - `dxe5` is available at the end of the `Bd3` line in moment 2.
+     - The game result is 0-1.
+   - The moment-1 explanation also says "Black must spend moves guarding the c6 pawn", but it is defensible. It describes the quoted line, where `Rac8` and `Qd6` both guard c6.
+
+   **The rest of the repo checks out:**
+   - 69 tests pass and `ruff` is clean.
+   - The TIMELOG rows add up to 145 minutes, matching the README.
+   - The example game has 62 individual moves, ending 31...Bg3.
+   - The coached moves are White's 19, 23 and 25, as the README says.
+
+3. **Non-blocking notes**
+   - **Stale summary line:** the README "Evaluation" paragraph (around `README.md:117-119`) still says "one true claim (a pin) had no note behind it". Since de26062, `evals/README.md:75-77` names two such claims: the pin, and "your bishop is already safe". A one-line change to "two true claims (a pin and a safety claim)" would make them agree. This is the only inconsistency the round-3 fixes introduced.
+   - **Minor wording:** the `b4` Tried move says "Other tries like `Ne5` also let Black's queenside pawns come at you with `b4`". There, `b4` is Black's pawn move, which can be confused with the White move `b4` being explained. It isn't false, and the README bullet already covers this kind of slip.
+   - **AI usage section:** it now describes accurately what the transcripts contain and what the review rounds fixed.
+
+---
+
+## Assistant
+
+All three reviewers are at 9.5 or above in round 4: GPT 6.3 Astra 9.5, Gemini 4 Neon 9.6, Claude Opus 5.5 9.5, with no blocking findings. Making the two one-line README fixes they all asked for, and logging the time:
+
+The council agreed after round 4: all three reviewers scored the repo 9.5 or higher, with no blocking findings left. Everything is committed and pushed to `main`, ending at `678776f`. 69 tests pass and ruff is clean.
+
+#### Council review
+
+Rounds: 4
+
+| Reviewer | Round 1 | Round 2 | Round 3 | Round 4 |
+| --- | --- | --- | --- | --- |
+| Gemini 4 Neon | 8.5/10 | 9.5/10 | 9.6/10 | 9.6/10 |
+| GPT 6.3 Astra | 8.7/10 | 9.3/10 | 9.4/10 | 9.5/10 |
+| Claude Opus 5.5 | 9.0/10 | 9.2/10 | 9.5/10 | 9.5/10 |
+
+#### What changed
+
+- **Grounding (the main finding).** The coach's text passed every check but still said false things. In the example it claimed a bishop on e4 guards h3, which it can't reach. It also carried the material balance after the first reply through to the end of longer lines.
+  - **The new facts:** the Fact sheet now gives the material at the end of every line and flags lines that stop in the middle of an exchange. It also notes which attacked pieces each move defends. The prompt now allows "attacks" and "guards" claims only from those notes.
+  - **Example and evaluation:** I rebuilt the example and re-ran the evaluation as run 3. The grounded coach invented no moves in 27 of 27 moments; the ungrounded baseline invented moves in 12 of 27.
+- **Bug fixes:**
+  - **Tried moves:** a tried move that is already one of the engine's top three now keeps the engine's original line. Before, a second search could grade it differently from what the Fact sheet showed.
+  - **Verifier:** two moves that only touch across a line break are no longer read as one quoted line.
+  - Each fix has a regression test that fails without it.
+- **Write-up corrections.**
+  - **Time:** the README total had drifted from TIMELOG.md; both now say 147 minutes.
+  - **AI usage:** the section now names both coding agents and says the transcript shows messages only.
+  - **Lichess:** the README credited the mistake thresholds to Lichess. Only the score-to-win-chance formula is theirs.
+  - **Evaluation:** a caveat now says the verdict rows are nearly guaranteed for the grounded coach, and the hand-check note is more honest.
+  - **Page:** I removed a repeated paragraph from the "How it works" popover.
+
+#### Decisions to check
+
+- **Example text left as written.** Three wording slips remain in the model's text in the example, all disclosed in the README's Limitations: "off the back rank", "must answer `Rac8`" and "stays level for now". I didn't hand-edit them, so the example stays an honest sample of what the pipeline writes. All three reviewers accepted this in round 4.
+- **Prompt version label.** I revised the v4 prompt during review without bumping its label, so run 3's baseline answers were reused. `evals/README.md` says so.
+- **TIMELOG rows.** I added four rows from the system clock (11:33–12:01, 28 minutes). Change them if your own record differs.
+- **Your transcript edit.** I committed your trim of the unbuilt Patterns exchange, and I updated the transcript's header to say it's left out.
+- **Live model calls.** The two example rebuilds and the evaluation re-runs used your API key.
+- **Declined as out of scope:** six error-handling and polish nits that reviewers agreed weren't defects. I also skipped GPT's round-4 note that the coaching-failure screen hides the Engine lines, since it's UI polish.
+- **Not done: transcript re-export.** `transcripts/conversation.md` stops before these review rounds. Re-export it when you submit if you want this session included.
+
+The final change was two README lines that all three round-4 reviewers asked for (a count mismatch and one sentence's wording). I made it without a fifth round.
