@@ -4,8 +4,9 @@ Time spent on the take-home, split by part of the project. Times are wall-clock,
 
 | Date | Start | End | Minutes | Part | Notes |
 |------|-------|-----|---------|------|-------|
-| 2026-12-13 | 07:46 | | | Setup | Repo created, assignment read |
-| 2026-12-13 | 07:51 | | | Planning | Design decisions: stack, scope, architecture |
+| 2026-12-13 | 07:46 | 07:51 | 5 | Setup | Repo created, assignment read |
+| 2026-12-13 | 07:51 | 08:40 | 49 | Planning | Design decisions: stack, scope, architecture (glossary, ADRs, plan) |
+| 2026-12-13 | 08:40 | 08:48 | 8 | Core build | Fetch, analyze, fact sheets, tests (20 passing) |
 
 ## Totals by part
 
