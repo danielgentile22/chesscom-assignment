@@ -5,17 +5,20 @@ from pathlib import Path
 from typing import Annotated
 from uuid import uuid4
 
+import anthropic
 import httpx
 from dotenv import load_dotenv
 from fastapi import BackgroundTasks, FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints
 
 from coach.analyze import DEFAULT_SETTINGS, SearchLine, deepen, read_game, scan
+from coach.explain import CoachModel, explain_moment
 from coach.fetch import PlayerNotFound, recent_games
 from coach.models import EngineLine, Game, GameAnalysis, VerifiedReview
 from coach.review import review_game
+from coach.tries import TryError, build_try_sheet
 
 load_dotenv()
 STATIC = Path(__file__).with_name("static")
@@ -51,12 +54,18 @@ class Job(BaseModel):
     fraction: float = 0
     review: dict | None = None
     error: str | None = None
+    # kept for Tried moves; never sent to the browser
+    game: Game | None = Field(default=None, exclude=True)
+    analysis: GameAnalysis | None = Field(default=None, exclude=True)
 
     def report(self, stage: str, fraction: float) -> None:
         # Publish completion only once the review is ready to return.
         if stage != "done" and self.stage not in ("done", "failed"):
             self.stage, self.fraction = stage, fraction
 
+
+# Replaced in tests.
+make_coach = CoachModel
 
 # Keep recent selections and results bounded. The persistent caches belong to the pipeline.
 games: dict[str, list[Game]] = {}
@@ -141,6 +150,11 @@ def review_view(analysis: GameAnalysis, review: VerifiedReview | None = None) ->
         "moves": analysis.replay,
         "moments": moments,
         "summary": review.summary if review else None,
+        # a Tried move is searched like the deep pass, so it's graded on the same scale
+        "deep": {
+            "depth": DEFAULT_SETTINGS.pass2_depth,
+            "seconds": DEFAULT_SETTINGS.pass2_max_seconds,
+        },
     }
 
 
@@ -174,7 +188,7 @@ async def start_job(search: CompletedSearch, background: BackgroundTasks):
         analysis = deepen(search.analyze(game), search.deep)
     except ValueError:
         raise HTTPException(422, "Invalid engine continuation. Restart the review.") from None
-    job = Job(id=uuid4().hex, selection=selection)
+    job = Job(id=uuid4().hex, selection=selection, game=game, analysis=analysis)
     jobs[job.id] = job
     if len(jobs) > 20:
         del jobs[next(iter(jobs))]
@@ -187,3 +201,43 @@ async def get_job(job_id: str) -> Job:
     if job_id not in jobs:
         raise HTTPException(404, "Review expired. Choose the game again.")
     return jobs[job_id]
+
+
+class TryRequest(BaseModel):
+    moment: int = Field(ge=0)
+    # deep search from the Key moment position, restricted to the tried move
+    line: SearchLine
+
+
+@app.post("/jobs/{job_id}/tries")
+async def explain_try(job_id: str, request: TryRequest):
+    """Explain a Tried move with the same Explain prompt and verifier as a Key moment."""
+    job = jobs.get(job_id)
+    if not job or not job.analysis or not job.game:
+        raise HTTPException(404, "Review expired. Choose the game again.")
+    if job.stage != "done":
+        raise HTTPException(409, "Wait for the review to finish.")
+    moments = job.analysis.key_moments
+    if request.moment >= len(moments):
+        raise HTTPException(404, "No such Key moment.")
+    try:
+        sheet = build_try_sheet(job.game, job.analysis.color, moments[request.moment], request.line)
+    except TryError as exc:
+        raise HTTPException(422, str(exc)) from None
+    try:
+        result = await explain_moment(make_coach(), sheet)
+    except anthropic.APIError:
+        raise HTTPException(502, "Coaching unavailable. Check the API settings.") from None
+    m = sheet.moment
+    return {
+        "moment": request.moment,
+        "move": m.played.move_san,
+        "uci": m.played.move_uci,
+        "classification": m.classification,
+        "before": m.win_before,
+        "after": m.win_after,
+        "line": _line(m.played),
+        "verified": result.verified,
+        "issues": [i.detail for i in result.verification.issues] if result.verification else [],
+        "explanation": result.explanation,
+    }

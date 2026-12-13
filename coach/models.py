@@ -166,6 +166,10 @@ class FactSheet(BaseModel):
     allowed_moves: list[str]  # every SAN move appearing in this sheet's lines
     # each line as a sequence: a run of moves the coach quotes must follow one of them in order
     allowed_lines: list[list[str]]
+    # set only when `moment.played` is a Tried move: the move actually played in the game
+    played_in_game: EngineLine | None = None
+    played_in_game_facts: LineFacts | None = None
+    played_in_game_classification: Classification | None = None
 
 
 # ---------------------------------------------------------------- explain and verify

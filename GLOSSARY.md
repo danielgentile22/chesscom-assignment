@@ -39,6 +39,10 @@ _Avoid_: Eval score, rating (a rating belongs to a player)
 A decision by the **Reviewed player** selected for coaching. A **Game review** has up to three, including instructive decisions in games with no major mistakes.
 _Avoid_: Mistake (a key moment can be a strong move), highlight
 
+**Tried move**:
+A move the **Reviewed player** plays on the board at a **Key moment** instead of the move from the game, to ask the coach about it. It gets its own **Move classification** and **Coaching explanation**, compared against the move actually played.
+_Avoid_: What-if, custom move, variation (a variation is a whole line)
+
 **Move classification**:
 The label a move earns from the **Engine evaluation** and the alternatives available in that position.
 

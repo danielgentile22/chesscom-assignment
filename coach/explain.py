@@ -167,6 +167,20 @@ def _line_block(m: KeyMoment, title: str, line: EngineLine, facts: LineFacts) ->
     return out + (notes or ["    - no checks, captures or threats in this line"])
 
 
+def _subject(sheet: FactSheet) -> list[str]:
+    """Which move the sheet is about. A Tried move is marked so it's never mistaken for the game."""
+    m, game = sheet.moment, sheet.played_in_game
+    if game is None:
+        return [f"- Move played: `{m.played.move_san}`"]
+    verdict = sheet.played_in_game_classification
+    return [
+        f"- Move tried: `{m.played.move_san}`. {sheet.reviewed_player} is exploring this move on "
+        "the board; it was NOT played in the game. Explain the tried move.",
+        f"- For comparison, the move played in the game was `{game.move_san}` "
+        f"({verdict.value if verdict else 'unclassified'}, win chance {game.win_pct:.0f}%)",
+    ]
+
+
 def render_fact_sheet(sheet: FactSheet) -> str:
     m = sheet.moment
     me = sheet.reviewed_player
@@ -188,7 +202,7 @@ def render_fact_sheet(sheet: FactSheet) -> str:
         "",
         f"KEY MOMENT: move {to_move} ({side} to move)",
         f"- Position (FEN): {m.fen_before}",
-        f"- Move played: `{m.played.move_san}`",
+        *_subject(sheet),
         f"- Engine verdict: {m.classification.value} ({_VERDICT_MEANING[m.classification]})",
         f"- Win chance for {me}: {m.win_before:.0f}% before the move, {m.win_after:.0f}% after"
         + (f" ({m.win_loss:.0f} points lost)" if m.win_loss >= 1 else ""),
@@ -210,13 +224,22 @@ def render_fact_sheet(sheet: FactSheet) -> str:
         "ENGINE LINES (each starts with the candidate move, then best play by both sides; "
         "the notes under a line are computed facts about its moves)",
     ]
+    tried = sheet.played_in_game is not None
     if all(line.move_uci != m.played.move_uci for line in m.best_lines):
-        out += _line_block(m, "Move played", m.played, sheet.played_facts)
+        title = "Move tried (not played in the game)" if tried else "Move played"
+        out += _line_block(m, title, m.played, sheet.played_facts)
     for rank, (line, facts) in enumerate(zip(m.best_lines, sheet.best_facts, strict=True), 1):
         same = " (the move played)" if line.move_uci == m.played.move_uci else ""
+        same = " (the move tried)" if same and tried else same
+        if tried and line.move_uci == sheet.played_in_game.move_uci:
+            same = " (the move played in the game)"
         out += _line_block(m, f"Engine choice {rank}{same}", line, facts)
+    if tried and sheet.played_in_game_facts:
+        game = sheet.played_in_game
+        if all(line.move_uci != game.move_uci for line in m.best_lines):
+            out += _line_block(m, "Move played in the game", game, sheet.played_in_game_facts)
 
-    out += ["", "PIECES LEFT IN DANGER BY THE MOVE PLAYED"]
+    out += ["", f"PIECES LEFT IN DANGER BY THE MOVE {'TRIED' if tried else 'PLAYED'}"]
     if sheet.pieces_in_danger:
         for p in sheet.pieces_in_danger:
             out.append(f"- {p.piece} on {p.square}, attacked by {', '.join(p.attackers)}")

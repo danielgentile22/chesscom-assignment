@@ -94,7 +94,8 @@ def _positions(sheet: FactSheet) -> list[chess.Board]:
     """The root position plus every position reached along the Fact sheet's lines."""
     root = chess.Board(sheet.moment.fen_before)
     seen = {root.fen(): root}
-    for line in [sheet.moment.played, *sheet.moment.best_lines]:
+    extra = [sheet.played_in_game] if sheet.played_in_game else []
+    for line in [sheet.moment.played, *sheet.moment.best_lines, *extra]:
         board = root.copy()
         for san in line.pv_san:
             board.push_san(san)
