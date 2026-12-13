@@ -867,10 +867,10 @@
         "verified": true,
         "issues": [],
         "explanation": {
-          "headline": "Retreating `Ng3` let the kingside attack fizzle",
-          "what_happened": "You pulled the knight on f5 back with `Ng3`, which kept the win chance at only 47% compared to 57% before. The engine preferred the sacrifice `Nxg7`, tearing open Black's king.",
-          "why_it_matters": "After `Ng3`, Black can trade off your strong bishop with `Nxe3` `Rxe3` `exd4`, hitting the rook, and after `cxd4` `Bd5` the bishop settles on a fine central square and your pressure is gone. Instead, `Nxg7` `Kxg7` `Bxh6+` `Kg8` `Nxe5` `Qf6` gives up the knight for three pawns (g7, h6 and e5), strips Black's king of cover, and keeps the initiative. The quieter options like `Rad1` or `Qd3` also only held about level.",
-          "lesson": "When your pieces are aimed at a weakened king, check the sacrifices that rip open its pawn cover before you retreat an active attacker.",
+          "headline": "Retreating `Ng3` missed the `Nxg7` sacrifice",
+          "what_happened": "You pulled the knight back with `Ng3`, and after `Nxe3` `Rxe3` `exd4` `cxd4` `Bd5` the trades leave material level but your initiative gone. Your win chance fell from 57% to 47%.",
+          "why_it_matters": "The engine preferred `Nxg7`: after `Kxg7` `Bxh6+` `Kg8` `Nxe5` `Qf6` you get two pawns back for the knight, strip the king's cover, and the knight on e5 attacks the pawn on c6. In that line material is level at the end, yet you keep the pressure. With `Ng3` Black trades off your bishop on e3, and the pawn on d4 hits your rook, so Black gains time to equalise.",
+          "lesson": "When your pieces are aimed at a weakened king, check the sacrifices that open it before you retreat an active piece.",
           "verdict": "inaccuracy",
           "standing_after": "balanced"
         }
@@ -907,10 +907,10 @@
         "verified": true,
         "issues": [],
         "explanation": {
-          "headline": "Be4 keeps the h3 pawn and the balance",
-          "what_happened": "Your bishop on g6 was attacked, and you retreated it with `Be4`, the engine's top choice. It hits the pawn on c6 while also guarding the pawn on h3.",
-          "why_it_matters": "After `Be4` the engine expects `Rac8`, then `Qf2` kicks the queen off g3 with `Qd6`, and `b4` `Bb8` keeps things level at about 42%. The other retreats lose the h3 pawn. After `Bd3` `Bxh3` `Qf2` `Qxf2+` `Kxf2` `Be6`, your chances drop to about 32%, and `Bc2` gives a similar 31%.",
-          "lesson": "When a piece must retreat, choose the square where it still does useful work, such as attacking something or guarding a weak pawn, rather than just the first safe square.",
+          "headline": "Be4 keeps the balance and saves your h-pawn",
+          "what_happened": "With 44 seconds left, you retreated the bishop with `Be4`, the engine's top choice. It defends your knight on f3 and attacks the pawn on c6, so Black must spend time on `Rac8` to hold it.",
+          "why_it_matters": "After `Be4 Rac8 Qf2 Qd6 b4 Bb8` material stays level and the game remains balanced. The other retreats, `Bd3` or `Bc2`, allow `Bxh3`, and after `Qf2 Qxf2+ Kxf2 Be6` you are simply a pawn down in an endgame, with your win chance dropping to around 32%. The difference is that `Be4` creates a threat of its own, so Black has no time to grab the h-pawn.",
+          "lesson": "When a piece must retreat, pick the square that also defends your loose pieces and creates a threat, so the opponent has no free move to grab material.",
           "verdict": "best",
           "standing_after": "balanced"
         }
@@ -947,31 +947,31 @@
         "verified": true,
         "issues": [],
         "explanation": {
-          "headline": "Rook left a2 pawn hanging",
-          "what_happened": "`Rad1` took the rook off the a-file, leaving the pawn on a2 loose to the bishop on e6. After `Bxa2` `Ra1` `Bb3` `Bd3` `Bb6` you are a pawn down and your rook has gone back where it started.",
-          "why_it_matters": "Your win chance fell from 42% to 27%. The engine preferred `b4`, which fixes the queenside and keeps a2 safe. After `Bb8` `Re3` `Re7` `Rae1` `Rce8` you double on the e-file with level material. `Ne5` was almost as good, getting the knight active before Black's queenside pawns could cause trouble.",
-          "lesson": "Before moving a piece off a file or rank, check which pawns or pieces it was defending, especially in blitz when the clock pushes you to move quickly.",
+          "headline": "Rad1 left the a2 pawn hanging",
+          "what_happened": "You played `Rad1` to defend the pawn on d4, but it took the rook off the a-file and left the pawn on a2 loose to the bishop on e6. After `Bxa2` `Ra1` `Bb3` `Bd3` `Bb6` Black stays a pawn up, and your win chance drops from 42% to 27%.",
+          "why_it_matters": "Your rook on a1 was quietly guarding a2. Once it left, Black could grab the pawn, and in the line the bishop simply drops back to b3, where it also defends the a4 pawn. The engine preferred `b4`, which keeps material level after `Bb8` `Re3` `Re7` `Rae1` `Rce8`.",
+          "lesson": "Before moving a piece to defend one target, check what it was already guarding, so you don't swap one loose pawn for another.",
           "verdict": "inaccuracy",
           "standing_after": "opponent"
         }
       }
     ],
     "summary": {
-      "summary": "You built real pressure against Black's king in the middlegame, but you retreated an active knight instead of considering a sacrifice to rip open the king's cover, and your attack fizzled. You defended well afterwards by finding a retreat that kept your weak pawn guarded, but then you moved a rook that was quietly protecting a pawn, dropped material, and the game slipped away.",
+      "summary": "You built real pressure against Black's weakened king, but at the key moment you retreated an active piece instead of checking a sacrifice that would have kept your attack going, and Black used the time to trade pieces and equalise. You defended well under time pressure by choosing a retreat that also created a threat, but then moved a rook away from a quiet defensive duty, dropped a pawn, and were left fighting a worse position.",
       "study_suggestions": [
         {
-          "title": "Check attacking sacrifices before retreating",
-          "why": "When your pieces were aimed at a weakened king, you pulled back an active attacker when giving up a piece for pawns would have torn open the king and kept the initiative. Practise attacking positions where you must calculate sacrifices against the pawn shield before settling for a quiet move.",
+          "title": "Check sacrifices before retreating an attacking piece",
+          "why": "When your pieces were aimed at a weakened king, you pulled back an active knight instead of considering a sacrifice that would have regained material, stripped the king's cover and kept the initiative. Practise attacking positions where you list every forcing sacrifice near the enemy king before choosing a quieter move.",
           "moment_move_numbers": [
             19
           ]
         },
         {
-          "title": "Track what each piece is defending",
-          "why": "Your good defensive retreat worked because the piece kept guarding a weak pawn while attacking another. Later, a rook move left a pawn loose and cost you material. Before moving any piece, ask what it currently protects. This habit matters especially in blitz.",
+          "title": "Know what each piece is already guarding",
+          "why": "You moved a rook to defend one pawn without noticing it was quietly protecting another, and Black won that pawn. Your good retreat earlier shows the right habit: pick moves that defend loose pieces and create threats. Before each move, ask what the moving piece currently protects and whether the opponent gets a free move to grab material.",
           "moment_move_numbers": [
-            23,
-            25
+            25,
+            23
           ]
         }
       ]
