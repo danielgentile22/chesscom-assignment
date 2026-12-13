@@ -1,3 +1,4 @@
+from coach.explain import engine_only_prompt
 from coach.models import Classification, MomentExplanation, Standing
 from evals.run_eval import _record, render_report
 
@@ -31,14 +32,23 @@ def test_report_table(trap_sheet):
     records = [
         _record("grounded_final", "~1000", trap_sheet, _e("`Nxf7` allowed `Qxg2`."), []),
         _record("grounded_first", "~1000", trap_sheet, _e("`d3`."), []),
+        _record("engine_only", "~1000", trap_sheet, _e("`Bxf7+` was better."), []),
         _record("ungrounded", "~1000", trap_sheet, _e("`Qa4`."), []),
     ]
     report = render_report(records, "test-model")
-    assert (
-        "| Passed the app's own check (Fact sheet moves only) | 1/1 (100%) | 0/1 (0%) | 0/1 (0%) |"
-        in report
+    row = (
+        "| Passed the app's own check (Fact sheet moves only) | 1/1 (100%) | 0/1 (0%) | 1/1 (100%)"
     )
-    assert "| Explanations with an invented move | 0/1 (0%) | 1/1 (100%) | 1/1 (100%) |" in report
+    assert row + " | 0/1 (0%) |" in report
+    row = "| Explanations with an invented move | 0/1 (0%) | 1/1 (100%) | 0/1 (0%)"
+    assert row + " | 1/1 (100%) |" in report
+
+
+def test_engine_only_prompt_has_the_engine_results_but_no_fact_sheet(trap_game, trap_sheet):
+    prompt = engine_only_prompt(trap_game, trap_sheet, "trapped")
+    assert "- Verdict: blunder" in prompt and "55% before the move, 5% after" in prompt
+    assert "`5. Nxf7 Qxg2 6. Rf1 Qxe4+`" in prompt and "`5. Bxf7+ Ke7 6. O-O`" in prompt
+    assert "ALLOWED MOVES" not in prompt and "attacks" not in prompt
 
 
 def test_moves_played_in_the_game_are_not_invented(trap_sheet):

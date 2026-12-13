@@ -120,9 +120,11 @@ async def _moment(coach, sem, band, game, username, sheet):
         )  # cached: explain_moment's first call reuses this answer
         final = await explain_moment(coach, sheet)
         ungrounded = await explain_ungrounded(coach, game, sheet, username)
+        engine_only = await explain_ungrounded(coach, game, sheet, username, engine=True)
     return [
         _record("grounded_first", band, sheet, first, played),
         _record("grounded_final", band, sheet, final.explanation, played, final.attempts),
+        _record("engine_only", band, sheet, engine_only.explanation, played),
         _record("ungrounded", band, sheet, ungrounded.explanation, played),
     ]
 
@@ -151,6 +153,7 @@ async def run() -> None:
 CONDITIONS = [
     ("grounded_final", "Grounded, as shipped (after one retry)"),
     ("grounded_first", "Grounded, first answer"),
+    ("engine_only", "Engine only (verdict and best line, no Fact sheet)"),
     ("ungrounded", "Ungrounded baseline"),
 ]
 
@@ -209,14 +212,14 @@ def render_report(records: list[dict], model: str) -> str:
 
     out += [
         "",
-        "## By rating band (grounded as shipped / ungrounded: explanations with an invented move)",
+        "## By rating band (explanations with an invented move)",
         "",
-        "| Band | Grounded | Ungrounded |",
-        "|---|---|---|",
+        "| Band | Grounded | Engine only | Ungrounded |",
+        "|---|---|---|---|",
     ]
     for band in sorted({r["band"] for r in records}):
         cells = []
-        for c in ("grounded_final", "ungrounded"):
+        for c in ("grounded_final", "engine_only", "ungrounded"):
             rs = [r for r in records if r["condition"] == c and r["band"] == band]
             cells.append(_pct(sum(bool(r["unlisted"] or r["illegal"]) for r in rs), len(rs)))
         out.append(f"| {band} | " + " | ".join(cells) + " |")
@@ -226,7 +229,7 @@ def render_report(records: list[dict], model: str) -> str:
 
 
 def render_hand_check(records: list[dict], n: int = 5) -> str:
-    """Five moments, grounded and ungrounded side by side, for reading by hand."""
+    """Five moments, all three conditions side by side, for reading by hand."""
     by_key: dict[tuple, dict] = {}
     for r in records:
         by_key.setdefault((r["game_id"], r["move"]), {})[r["condition"]] = r
@@ -237,7 +240,7 @@ def render_hand_check(records: list[dict], n: int = 5) -> str:
         pair = by_key[key]
         g = pair["grounded_final"]
         out.append(f"## {g['game_id']} {g['move']} ({g['classification']}, {g['band']})\n")
-        for c in ("grounded_final", "ungrounded"):
+        for c in ("grounded_final", "engine_only", "ungrounded"):
             r, e = pair[c], pair[c]["explanation"]
             out.append(f"**{c}** (passed: {r['passed']})\n")
             if e:

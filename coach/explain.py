@@ -98,6 +98,12 @@ Speak to the player as "you". Be brief: headline under 10 words, what_happened 1
 why_it_matters 2-3 sentences, lesson one sentence.\
 """
 
+ENGINE_ONLY_SYSTEM = (
+    UNGROUNDED_SYSTEM
+    + " A chess engine has analysed the move: verdict and standing_after must be exactly the "
+    "ones its analysis gives."
+)
+
 
 # ---------------------------------------------------------------- rendering the fact sheet
 
@@ -283,6 +289,22 @@ def ungrounded_prompt(game: Game, moment: KeyMoment, username: str) -> str:
     )
 
 
+def engine_only_prompt(game: Game, sheet: FactSheet, username: str) -> str:
+    """Middle condition for the evaluation: the baseline prompt plus the engine's verdict, win
+    chances and best line, without the Fact sheet's per-move facts or closed list of moves."""
+    m = sheet.moment
+    best = m.best_lines[0]
+    return (
+        ungrounded_prompt(game, m, username) + "\n\nEngine analysis of this move:\n"
+        f"- Verdict: {m.classification.value} ({_VERDICT_MEANING[m.classification]})\n"
+        f"- My win chance: {m.win_before:.0f}% before the move, {m.win_after:.0f}% after\n"
+        f"- Standing after the move: {expected_standing(m.win_after).value}\n"
+        f"- After my move, best play continues: `{numbered_line(m, m.played)}`\n"
+        f"- The engine's best move instead: `{numbered_line(m, best)}` "
+        f"(win chance {best.win_pct:.0f}%)"
+    )
+
+
 # ---------------------------------------------------------------- model client with cache
 
 
@@ -369,13 +391,15 @@ async def explain_moment(coach: CoachModel, sheet: FactSheet) -> ReviewedMoment:
 
 
 async def explain_ungrounded(
-    coach: CoachModel, game: Game, sheet: FactSheet, username: str
+    coach: CoachModel, game: Game, sheet: FactSheet, username: str, engine: bool = False
 ) -> ReviewedMoment:
-    """Evaluation baseline: no Fact sheet, no retry. Verified against the same Fact sheet."""
-    prompt = ungrounded_prompt(game, sheet.moment, username)
-    explanation = await coach.ask(
-        UNGROUNDED_SYSTEM, [{"role": "user", "content": prompt}], MomentExplanation
-    )
+    """Evaluation baseline: no Fact sheet, no retry. Verified against the same Fact sheet. With
+    `engine`, the prompt also carries the engine's verdict, win chances and best line."""
+    if engine:
+        system, prompt = ENGINE_ONLY_SYSTEM, engine_only_prompt(game, sheet, username)
+    else:
+        system, prompt = UNGROUNDED_SYSTEM, ungrounded_prompt(game, sheet.moment, username)
+    explanation = await coach.ask(system, [{"role": "user", "content": prompt}], MomentExplanation)
     verification = verify_explanation(explanation, sheet) if explanation else None
     return ReviewedMoment(
         fact_sheet=sheet,
