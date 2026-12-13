@@ -23,7 +23,8 @@ Time spent on the take-home, split by part of the project. Times are wall-clock,
 | 2026-12-13 | 11:52 | 11:59 | 7 | Testing and evaluation | Review round 3; documented the example's remaining prose slips as a limitation, write-up corrections |
 | 2026-12-13 | 11:59 | 12:01 | 2 | Testing and evaluation | Review round 4: all three reviewers at 9.5 or above; synced two README lines they flagged |
 | 2026-12-13 | 12:08 | 12:11 | 3 | Write-up | Appended the review session, with the reviewers' reports, to `transcripts/conversation.md` |
-| 2026-12-13 | 12:24 | 12:36 | 12 | Testing and evaluation | Engine-only middle condition (engine verdict and best line, no Fact sheet) added to the evaluation and run; hand check of its five explanations; write-ups rewritten around three conditions (70 tests passing) |
+| 2026-12-13 | 12:31 | 12:36 | 5 | Testing and evaluation | Engine-only middle condition (engine verdict and best line, no Fact sheet) added to the evaluation and run; hand check of its five explanations; write-ups rewritten around three conditions (70 tests passing) |
+| 2026-12-13 | 12:51 | 12:54 | 3 | Write-up | Appended the evaluation follow-up to `transcripts/conversation.md` |
 
 ## Totals by part
 
@@ -34,8 +35,8 @@ Time spent on the take-home, split by part of the project. Times are wall-clock,
 | Core build | 18 |
 | Prompt and context engineering | 5 |
 | Frontend | 28 |
-| Testing and evaluation | 48 |
-| Write-up | 8 |
-| **Total** | 162 |
+| Testing and evaluation | 41 |
+| Write-up | 11 |
+| **Total** | 158 |
 
 The AI agent transcript is exported from the coding session at the end and committed under `transcripts/`: [transcripts/conversation.md](transcripts/conversation.md).

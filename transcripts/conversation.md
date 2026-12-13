@@ -1,13 +1,15 @@
 # AI conversation transcript: AI chess coach (Track B)
 
-This is the full conversation between me and the AI coding agent while I built this take-home. It runs in order, from my first message to the last one before this export. The code, the decision records in `docs/adr/` and the commit history show the results of each step.
+This is the conversation between me and the AI coding agents while I built and then reviewed this take-home. It runs in order, from my first message to the evaluation follow-up. One exchange at the end of the build session, which planned a feature I didn't build (patterns across games, listed under next steps in the README), is left out. The code, the decision records in `docs/adr/` and the commit history show the results of each step.
 
 How to read it:
 
 - **You** marks my messages. **Assistant** marks the agent's replies.
 - Only the messages in the conversation are shown. The agent's tool calls (file edits, commands, test runs) and their output are left out, since the commits record the changes.
 - Most of the session ran with Claude Code. The middle stretch, where the web page, browser engine and layout prototypes were built, was handled in the same thread by a second coding agent (OpenAI Codex). The thread then went back to Claude Code for the evaluation and everything after it.
-- The last part, under **Review rounds**, is a separate session after the build. Claude Code had three AI models (Gemini 4 Neon, GPT 6.3 Astra and Claude Opus 5.5) review the repo read-only against the brief over four rounds, and fixed what they found. Their reports are included verbatim as **Reviewer** sections; the request to export this transcript is left out.
+- The last part, under **Review rounds**, is a separate session after the build. Claude Code had three AI models (Gemini 4 Neon, GPT 6.3 Astra and Claude Opus 5.5) review the repo read-only against the brief over four rounds, and fixed what they found. Their reports are included verbatim as **Reviewer** sections.
+- The final part, under **Evaluation follow-up**, is my challenge to the evaluation's baseline and the middle condition added in response.
+- The requests to export this transcript are left out.
 - File paths are shown relative to the repository root.
 
 ---
@@ -1726,3 +1728,63 @@ Rounds: 4
 - **Not done: transcript re-export.** `transcripts/conversation.md` stops before these review rounds. Re-export it when you submit if you want this session included.
 
 The final change was two README lines that all three round-4 reviewers asked for (a count mismatch and one sentence's wording). I made it without a fifth round.
+
+---
+
+# Evaluation follow-up
+
+After the review rounds: a challenge to the evaluation's baseline, and the engine-only condition added to answer it.
+
+---
+
+## You
+
+**The baseline is weak.** It gets only the move list, with no engine data at all. So "grounded vs ungrounded" mixes two changes: giving the model engine results, and the fact sheet with its closed move list. A middle setup (engine score and best line, but no per-move facts or move list) would show what the fact sheet itself adds.
+
+---
+
+## Assistant
+
+Agreed: the current comparison changes two things at once. I'll add the middle condition you describe, "engine only". It gets the move list plus the engine's verdict, win chances, best line and the played move's line, but no per-move facts, no material, no closed move list and no retry. First, how the evaluation is built:
+
+The report test needs an engine-only record now that the table has four columns. I'm also adding one test that checks what the engine-only prompt includes and leaves out:
+
+70 tests pass and lint is clean. Running the evaluation: the grounded and ungrounded answers come from the cache unchanged, so only the 27 engine-only answers are new model calls.
+
+While it runs: the automated scores only measure invented moves and verdict or standing contradictions. The Fact sheet's per-move facts mostly target prose accuracy, so I'll also hand-check the five sampled engine-only explanations against the board, claim by claim, the same way I checked the grounded ones.
+
+Checking the engine-only claims I can't confirm by eye against the board:
+
+Two engine-only claims fail on the board. Before I tally, one fact from the game history is still unchecked: what Black's knight took on f2.
+
+The union count is 15 of 27, as written, and 322 against 124 is 2.6 times. Now the evaluation README:
+
+Checks pass. Checking whether GLOSSARY.md defines the evaluation conditions, since the project rules ask me to keep its terms in step:
+
+You were right, and the middle condition changes the story. Most of the gain comes from giving the model engine results, not from the Fact sheet. The Fact sheet's own contribution is narrower: more accurate prose, about 2.6 times as many moves to cite, and a guarantee against invented moves rather than a low rate. The README and the evaluation README now credit the two separately.
+
+The new **engine only** condition gets the baseline prompt plus the engine's verdict, win chances, standing, the line after the move played and the engine's best line. It gets no per-move facts, no material, no closed list of moves and no retry. It ran on the same 27 moments as run 3; the grounded and ungrounded answers came from the cache unchanged.
+
+| Run 3 | Grounded | Engine only | Ungrounded |
+|---|---|---|---|
+| Explanations with an invented move | 0/27 | 1/27 | 12/27 |
+| Verdict or standing contradicts the engine | 0/27 | 0/27 | 15/27 |
+| Moves mentioned | 322 | 124 | 113 |
+| False claims in a hand check of five | 0 | 2 | not checked |
+
+What separates engine only from grounded:
+
+- **Invented moves:** engine only invented one move in 27 explanations. The grounded coach can't, because the closed list and the retry stand behind it.
+- **Prose:** in the five hand-checked moments, engine only made two false tactical claims and grounded made none.
+  - It said `Nd5` "ignored" a threat to b4. In fact `Nd5` defends b4; the problem is that the defender can be traded off.
+  - It said a knight "could have forked" from e3. A bishop covers e3, so the knight would simply be taken.
+- **Coverage:** the grounded coach cited about 2.6 times as many moves. That's partly because the Fact sheet shows three engine lines instead of one.
+
+Engine only ran once and its prose was checked on only five moments. The write-up calls the prose result suggestive, not a measured rate, and says engine only sees one alternative line where the Fact sheet shows three.
+
+Changes, pushed to `main` as `07fe975`..`3b13c65`:
+- **Code:** the new prompt is in `coach/explain.py`, and the evaluation in `evals/run_eval.py` runs and reports all three conditions. One new test checks the prompt has the engine results but no Fact sheet.
+- **Docs:** I rewrote both evaluation write-ups around the three conditions and added "Engine-only explanation" to GLOSSARY.md.
+- **Checks:** 70 tests pass and ruff is clean.
+- **Cost:** this used 27 new model calls on your API key.
+- **Time log:** the new TIMELOG row starts at 12:24, which is my estimate of when your message arrived. The total is now 162 minutes, and the README matches.

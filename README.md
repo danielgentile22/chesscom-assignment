@@ -254,7 +254,7 @@ rules library and piece licenses. Font licenses ship in
 
 ## Time spent
 
-About 162 minutes of logged work, against the brief's suggested 4 hours. The per-session log is in [TIMELOG.md](TIMELOG.md).
+About 158 minutes of logged work, against the brief's suggested 4 hours. The per-session log is in [TIMELOG.md](TIMELOG.md).
 
 | Part | Minutes |
 |------|---------|
@@ -263,9 +263,9 @@ About 162 minutes of logged work, against the brief's suggested 4 hours. The per
 | Core build | 18 |
 | Prompt and context engineering | 5 |
 | Frontend | 28 |
-| Testing and evaluation | 48 |
-| Write-up | 8 |
-| **Total** | 162 |
+| Testing and evaluation | 41 |
+| Write-up | 11 |
+| **Total** | 158 |
 
 ## AI usage
 
