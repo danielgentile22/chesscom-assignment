@@ -254,7 +254,7 @@ web page, the browser engine and the layout prototypes. Every design decision wa
 me in a question-and-answer planning session, recorded in [docs/PLAN.md](docs/PLAN.md),
 [GLOSSARY.md](GLOSSARY.md) and [docs/adr/](docs/adr/). The agent conversation is in
 [transcripts/](transcripts/), with the messages only; the commits record the tool calls and
-their results. After that conversation, a final review round had three AI models (Claude,
+their results. After that conversation, review rounds had three AI models (Claude,
 GPT and Gemini) review the repo read-only against the brief. The last commits fix what they
 found: material claims that ran past the point the Fact sheet gave them for, an
 unsupported "guards" claim in the example, and Tried moves graded from a second search.
