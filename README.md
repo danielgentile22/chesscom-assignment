@@ -183,11 +183,12 @@ to the end-of-line material and defence facts above. Method, all runs and caveat
 
 ## Time spent
 
-About 4 hours 40 minutes of work, against the brief's suggested 4 hours. Most of it was done
+About 4 hours 35 minutes of work, against the brief's suggested 4 hours. Most of it was done
 in one sitting on 2026-12-13, from 07:46 to 12:54, a span of about 5 hours 10 minutes that
-includes breaks; an 8-minute session at 17:00 added the second example review. The logged work
-sessions add up to 166 minutes; the other 112 minutes of work fell between them and aren't
-split by part. The per-session log is in [TIMELOG.md](TIMELOG.md).
+includes breaks. A 5-minute final addition at 17:00 added a second example review, so the app
+can be viewed without an API key in more than one game. The logged work sessions add up to 163
+minutes; the other 112 minutes of work fell between them and aren't split by part. The
+per-session log is in [TIMELOG.md](TIMELOG.md).
 
 | Part | Minutes |
 |------|---------|
@@ -195,12 +196,12 @@ split by part. The per-session log is in [TIMELOG.md](TIMELOG.md).
 | Planning | 50 |
 | Core build | 18 |
 | Prompt and context engineering | 5 |
-| Frontend | 36 |
+| Frontend | 33 |
 | Testing and evaluation | 41 |
 | Write-up | 11 |
-| **Logged sessions** | **166** |
+| **Logged sessions** | **163** |
 | Other work between sessions (not split by part) | 112 |
-| **Total work** | **278** |
+| **Total work** | **275** |
 
 ## AI usage
 
