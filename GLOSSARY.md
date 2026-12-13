@@ -1,0 +1,50 @@
+# Chess coach
+
+An AI coach that reviews one of a player's recent Chess.com games and explains its key moments in plain language. Explanations are grounded in chess engine analysis, not in the language model's own judgment of positions.
+
+## Language
+
+### The game
+
+**Reviewed player**:
+The Chess.com user whose username was entered and whose game is being reviewed. They played one side of the game.
+_Avoid_: User, player (alone), me
+
+**Opponent**:
+The other side of a reviewed game.
+
+**Recent game**:
+A finished game of the **Reviewed player**'s, taken from Chess.com's public game archives, that can be picked for a **Game review**.
+
+### The review
+
+**Game review**:
+The coach's write-up of one **Recent game**: its **Key moments**, each with a **Coaching explanation**.
+_Avoid_: Analysis (that's the engine's job), report
+
+**Engine evaluation**:
+The chess engine's judgment of how good a position is for one side, and which move it considers best there.
+_Avoid_: Eval score, rating (a rating belongs to a player)
+
+**Key moment**:
+A move by the **Reviewed player** that mattered most to the game's outcome, good or bad. A **Game review** has three to five of them.
+_Avoid_: Mistake (a key moment can be a strong move), highlight
+
+**Move classification**:
+The label a move earns from how much it changed the **Engine evaluation**: **Inaccuracy**, **Mistake** or **Blunder** for bad moves, **Only move** for a strong one.
+
+**Inaccuracy**:
+A move that gave away a small part of the **Reviewed player**'s chances.
+
+**Mistake**:
+A move that gave away a clear part of the **Reviewed player**'s chances.
+
+**Blunder**:
+A move that gave away a large part of the **Reviewed player**'s chances, often turning a good or level position into a losing one.
+
+**Only move**:
+A move that was the single one keeping the position, where every alternative would have lost a large part of the **Reviewed player**'s chances.
+_Avoid_: Brilliant move, great move (Chess.com's own labels, which mean something else)
+
+**Coaching explanation**:
+The language model's plain-language account of a **Key moment**: what happened, why the engine judges it as it does, and what to learn from it.

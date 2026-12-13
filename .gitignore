@@ -179,3 +179,5 @@ cython_debug/
 #  refer to https://docs.cursor.com/context/ignore-files
 .cursorignore
 .cursorindexingignore
+# Assignment brief (Chess.com document, not ours to publish)
+ChessCom_AIML_Internship_Take_Home_Assignment.pdf
