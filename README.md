@@ -35,7 +35,8 @@ Chess.com API ──► Fetch ──► Analyze (Stockfish) ──► Fact sheet
    Chess.com's Published Data API and keeps the last 20 finished standard games.
 2. **Analyze** runs Stockfish twice. The first pass scores every move for the graph and the
    move list. Up to three **Key moments** are then chosen from the Reviewed player's moves
-   by win probability lost (Lichess's formula and cutoffs), keeping a strong move when the
+   by win probability lost (Lichess's formula for win chances, with this app's own
+   cutoffs, listed below), keeping a strong move when the
    game has one and filling empty slots with instructive positions, so a clean game still
    gets coaching. The second, deeper pass checks only those moments, with the
    engine's top three moves and their continuations. In the web app both passes run in a
@@ -70,15 +71,18 @@ records why the work is split into narrow calls with a closed list of allowed mo
   parallel.
 - **Facts, not a board.** Models read board diagrams and FEN poorly, so the Fact sheet
   states what code can work out, for every move of every line: "`20. Ne6`: attacks
-  Black's queen on d8", "the next best move would have left a 50% win chance". The FEN is
-  included only for reference.
+  Black's queen on d8", "`23. Be4`: defends pieces under attack: White's knight on f3",
+  the material at the end of each line, "the next best move would have left a 50% win
+  chance". The coach may say a piece attacks or guards something only when a note says
+  so. The FEN is included only for reference.
 - **A closed list of moves, kept per line.** The Fact sheet ends with every move the coach
   may mention, and a run of moves must follow one engine line in order, so a move can't be
   borrowed from another line. Moves must be written in backticks so the verifier can find
   them, and squares must not be, so they aren't mistaken for pawn moves.
 - **The verdict is given, not asked for.** The model must echo the engine's classification
-  and standing; the verifier rejects any disagreement. This stops "great move!" on a
-  blunder.
+  and standing, and the verifier rejects any disagreement, so the labels shown are always
+  the engine's. The prose is steered by the same verdict but not checked: a sentence
+  praising a blunder wouldn't be caught.
 - **Feedback, not resampling.** A failed check is sent back as a specific correction ("`d3`
   is not in the fact sheet's moves") instead of silently retrying.
 - **Rating-aware depth.** Below 1200 the coach names the basic idea; above 2000 it talks in
@@ -90,26 +94,34 @@ records why the work is split into narrow calls with a closed list of allowed mo
 ## Evaluation
 
 Grounded explanations (the Fact sheet in the prompt) against an ungrounded baseline (the
-move list only), on 27 Key moments from 9 games by players rated about 1100, 1550 and 2200.
-Both are scored by the same verifier; the evaluation was run twice.
+move list only), on 27 Key moments from 9 games by players whose rapid ratings were about
+1100, 1550 and 2200 (the games themselves include other time controls and ratings). Both
+are scored by the same verifier; the evaluation was run three times.
 
-| | Grounded | Ungrounded (run 1 / run 2) |
+| | Grounded | Ungrounded (runs 1 / 2 / 3) |
 |---|---|---|
-| Explanations with an invented move | 0/27 both runs | 10/27 / 2/27 |
-| Invented moves: legal but never graded / illegal | 0 / 0 | 10 / 3, then 2 / 0 |
-| Verdict contradicts the engine | 0/27 | 12/27 / 9/27 |
-| Who-stands-better contradicts the engine | 0/27 | 9/27 / 8/27 |
+| Explanations with an invented move | 0/27 in every run | 10/27 / 2/27 / 12/27 |
+| Invented moves: legal but never graded / illegal | 0 / 0 | 10 / 3, 2 / 0, 15 / 2 |
+| Verdict contradicts the engine | 0/27 | 12/27 / 9/27 / 12/27 |
+| Who-stands-better contradicts the engine | 0/27 | 9/27 / 8/27 / 7/27 |
 
 The grounded coach mentioned about three times as many moves and never invented one. The
 baseline's invented-move rate is noisy between runs; its disagreement with the engine is
-not. Moves the baseline quoted from the actual game don't count as invented. Method, a
-hand check of five moments and caveats are in [evals/README.md](evals/README.md).
+not. Moves the baseline quoted from the actual game don't count as invented.
+
+The grounded coach is told the verdict and standing, so those two rows are nearly
+guaranteed for it; the meaningful comparison is the invented-move count. Passing the
+verifier doesn't make the prose right either. A review of run 2's output found material
+claims carried past the point the Fact sheet gave them for, and a false "guards" claim.
+That led to the end-of-line material and defence facts described above (run 3). A hand
+check of five run-3 explanations found every concrete claim in its Fact sheet. Method,
+the hand check and caveats are in [evals/README.md](evals/README.md).
 
 ## Limitations
 
 - **Prose claims aren't checked automatically.** The verifier checks moves, runs of moves,
   the verdict and the standing. Every move in every engine line comes with computed facts
-  (checks, captures, threats), so a claim like "`Nf2+` forks your king and queen" can be
+  (checks, captures, threats, defences, material at the end of the line), so a claim like "`Nf2+` forks your king and queen" can be
   traced to the Fact sheet, but nothing enforces that. A sentence such as "this weakens the
   dark squares" has no fact behind it at all.
 - **Only three moments are coached.** A game with more decisive mistakes gets coaching on
@@ -205,12 +217,11 @@ uv run pytest -q
 uv run ruff check .
 ```
 
-The automated tests make no live Chess.com or model calls. In desktop Chrome,
-the [53-move win](https://www.chess.com/game/live/189523117420) previously
-produced an empty screen. It now replayed all 106 individual moves through
-53...a1=Q+ with three coached positions. The
-[22-move loss](https://www.chess.com/game/live/189359775774) followed the actual
-14...Nxe5 and finished at 22.Qxg7#. The bundled
+The automated tests make no live Chess.com or model calls. Checked by hand in desktop
+Chrome: the [53-move win](https://www.chess.com/game/live/189523117420) replays all 106
+individual moves through 53...a1=Q+ with three coached positions. The
+[22-move loss](https://www.chess.com/game/live/189359775774) follows the actual
+14...Nxe5 and finishes at 22.Qxg7#. The bundled
 [example](https://www.chess.com/game/live/189523119746) uses all 62 individual
 moves and coaching for White's moves 19, 23 and 25.
 
@@ -221,7 +232,7 @@ rules library and piece licenses. Font licenses ship in
 
 ## Time spent
 
-About 116 minutes of logged work, against the brief's suggested 4 hours. The per-session log is in [TIMELOG.md](TIMELOG.md).
+About 131 minutes of logged work, against the brief's suggested 4 hours. The per-session log is in [TIMELOG.md](TIMELOG.md).
 
 | Part | Minutes |
 |------|---------|
@@ -230,13 +241,18 @@ About 116 minutes of logged work, against the brief's suggested 4 hours. The per
 | Core build | 18 |
 | Prompt and context engineering | 5 |
 | Frontend | 28 |
-| Testing and evaluation | 8 |
-| Write-up | 2 |
-| **Total** | 116 |
+| Testing and evaluation | 20 |
+| Write-up | 5 |
+| **Total** | 131 |
 
 ## AI usage
 
-Built with Claude Code as the coding agent. Every design decision was made with me in a
-question-and-answer planning session, recorded in [docs/PLAN.md](docs/PLAN.md),
-[GLOSSARY.md](GLOSSARY.md) and [docs/adr/](docs/adr/). The full agent transcript is in
-[transcripts/](transcripts/).
+Built with two coding agents: Claude Code for most of the project, and OpenAI Codex for the
+web page, the browser engine and the layout prototypes. Every design decision was made with
+me in a question-and-answer planning session, recorded in [docs/PLAN.md](docs/PLAN.md),
+[GLOSSARY.md](GLOSSARY.md) and [docs/adr/](docs/adr/). The agent conversation is in
+[transcripts/](transcripts/), with the messages only; the commits record the tool calls and
+their results. After that conversation, a final review round had three AI models (Claude,
+GPT and Gemini) review the repo read-only against the brief. The last commits fix what they
+found: material claims that ran past the point the Fact sheet gave them for, an
+unsupported "guards" claim in the example, and Tried moves graded from a second search.

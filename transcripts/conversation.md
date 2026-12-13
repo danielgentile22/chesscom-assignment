@@ -1,6 +1,6 @@
 # AI conversation transcript: AI chess coach (Track B)
 
-This is the full conversation between me and the AI coding agent while I built this take-home. It runs in order, from my first message to the last one before this export. The code, the decision records in `docs/adr/` and the commit history show the results of each step.
+This is the conversation between me and the AI coding agents while I built this take-home. It runs in order, from my first message to the README and example work. A final exchange that planned a feature I didn't build (patterns across games, listed under next steps in the README) is left out. The code, the decision records in `docs/adr/` and the commit history show the results of each step.
 
 How to read it:
 
@@ -1015,90 +1015,3 @@ The README describes the example's pre-explained moves and how to rebuild it. Lo
 
 ---
 
-## You
-
-Patterns across recent games is what I want to add next. We should extract lessons from each game that has been analyzed and then show common lessons over multiple games.
-
-UI wise I want to see a analyzed games section and recent games section which shows both analyzed and not. That way over time a user builds up the set of analyzed games and common mistakes and lessons can be extracted and followed over time.
-
----
-
-## Assistant
-
-This feature needs several product decisions before I build it, so here's a round of questions in the same format as the planning session. Two facts shape it:
-- **Nothing persists yet.** Finished reviews only live in server memory until a restart. Only the browser's engine results and the model responses are saved, as caches.
-- **The lesson units already exist.** Every Key moment has a checked **Lesson**, tied to a game, a move and a classification.
-
----
-
-❓ **Q1 - Where analyzed games are stored**:
-- (a) JSON files on the server, one per game, under a git-ignored folder (`.data/reviews/<username>/<game>.json`). Each file holds the full review: game, analysis, explanations and summary.
-- (b) The browser's local storage.
-- (c) A SQLite database.
-
-➡️ (a). It's a local, single-user app, the files are easy to inspect, and keeping the full analysis means a saved review opens instantly and still supports Explain this move.
-
----
-
-❓ **Q2 - What a "lesson" is for pattern finding**: Only the Lessons from **verified** Key moment explanations, each linked to its game, move number and classification. Unverified explanations and game summaries are left out.
-
-➡️ Yes. Patterns then rest only on text that already passed the checks.
-
----
-
-❓ **Q3 - How lessons are grouped into patterns**:
-- (a) **A fixed list of themes.** The Explain call also tags each moment with one theme from a list of about 10. Examples: undefended piece, missed tactic, king safety, pawn structure, endgame technique, time pressure, opening development. Code counts themes across games, so the counts are exact and can be followed over time. One extra model call then writes short "what to work on" advice for the top themes, citing the lessons it draws on.
-- (b) **Free grouping.** One model call reads all the lessons and invents groups. It's more flexible, but the groups change from run to run, which makes following them over time unreliable.
-- (c) **Grouping by text similarity** using embeddings. That's more machinery than this needs.
-
-➡️ (a). It's deterministic, easy to track, and checkable. Where a theme can be confirmed from facts in code, the verifier checks the tag. For example, "time pressure" needs a low clock, and "undefended piece" needs a piece in danger.
-
----
-
-❓ **Q4 - Mistakes and strengths kept apart**: Count themes separately for bad moves (inaccuracy, mistake, blunder) and for strong ones (Only move, Brilliant, Best). The page would show "Recurring mistakes" and "Strengths".
-
-➡️ Yes. "You keep finding strong defensive moves" is useful feedback too.
-
----
-
-❓ **Q5 - When something counts as a pattern**: A theme needs to appear in **at least 2 different games**. The patterns section appears once 2 or more games are analyzed; before that, it says how many more are needed.
-
-➡️ Yes.
-
----
-
-❓ **Q6 - Following patterns over time**: For each theme, show:
-- how many times it came up, and in how many games
-- when it was first and last seen
-- a list of the moments, each linking to that position in its saved review
-
-Also show a simple trend: whether it appeared in the most recent half of the analyzed games versus the earlier half. No charts for now.
-
-➡️ Yes.
-
----
-
-❓ **Q7 - Page layout after entering a username**: three sections, top to bottom:
-1. **Patterns:** recurring mistakes and strengths, with the advice.
-2. **Analyzed games:** every saved review, newest first, including games no longer among the last 20. They open instantly.
-3. **Recent games:** the last 20, each marked analyzed or not. Unanalyzed games have an Analyze button.
-
-➡️ Yes.
-
----
-
-❓ **Q8 - Analyzing several games at once**: Add an "Analyze next 5" button that analyzes unanalyzed recent games one after another, so the set grows quickly. Each game takes about a minute of browser engine time and about 4 model calls.
-
-➡️ Not now. One game at a time keeps cost and waiting visible. It's an easy add-on later.
-
----
-
-❓ **Q9 - Example for reviewers without an API key**: Ship an example player with about 6 pre-analyzed games, so Patterns can be seen without a key. I'd build them with the native analysis path and the current prompt, at a cost of roughly 6 × 4 model calls plus the patterns call (about $1–2).
-
-➡️ Yes. Otherwise reviewers would never see the feature.
-
----
-
-❓ **Q10 - Time budget**: You're at about 2 hours of the suggested 4. I estimate this at 40–60 minutes.
-
-➡️ Go ahead. If time gets tight, Q6's trend line and Q9's example are the parts to trim.

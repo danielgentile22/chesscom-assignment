@@ -18,6 +18,7 @@ Time spent on the take-home, split by part of the project. Times are wall-clock,
 | 2026-12-13 | 11:06 | 11:10 | 4 | Core build | Explain this move: Tried move grading, Fact sheet and endpoint, board button, end-to-end check in Chrome (64 tests passing) |
 | 2026-12-13 | 11:13 | 11:17 | 4 | Frontend | Example review rebuilt with the v3 prompt from committed inputs; Explain this move in the example with 8 pre-explained tried moves; checked with and without an API key (67 tests passing) |
 | 2026-12-13 | 11:27 | 11:30 | 3 | Write-up | Exported the AI conversation transcript to `transcripts/conversation.md` |
+| 2026-12-13 | 11:33 | 11:45 | 12 | Testing and evaluation | Review round 1 by three AI reviewers against the brief; fixes: end-of-line material and defence facts (prompt v4), Tried engine choices keep their deep line, write-up corrections; example rebuilt and checked by hand; evaluation run 3 (68 tests passing) |
 
 ## Totals by part
 
@@ -28,8 +29,8 @@ Time spent on the take-home, split by part of the project. Times are wall-clock,
 | Core build | 18 |
 | Prompt and context engineering | 5 |
 | Frontend | 28 |
-| Testing and evaluation | 8 |
+| Testing and evaluation | 20 |
 | Write-up | 5 |
-| **Total** | 119 |
+| **Total** | 131 |
 
 The AI agent transcript is exported from the coding session at the end and committed under `transcripts/`: [transcripts/conversation.md](transcripts/conversation.md).
