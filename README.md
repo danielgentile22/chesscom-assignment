@@ -123,8 +123,13 @@ one true claim (a pin) had no note behind it. Method, the hand check and caveats
 - **Prose claims aren't checked automatically.** The verifier checks moves, runs of moves,
   the verdict and the standing. Every move in every engine line comes with computed facts
   (checks, captures, threats, defences, material at the end of the line), so a claim like
-  "`Nf2+` forks your king and queen" can be traced to the Fact sheet, but nothing enforces that. A sentence such as "this weakens the
-  dark squares" has no fact behind it at all.
+  "`Nf2+` forks your king and queen" can be traced to the Fact sheet, but nothing enforces
+  that. A sentence such as "this weakens the dark squares" has no fact behind it at all.
+  The example review shows the gap: every check passes, yet three phrases are wrong. The
+  summary says `Rad1` moved the rook "off the back rank" (a1 to d1 stays on it), the `Bd3`
+  Tried move says Black "must" answer `Rac8` (`Qd6` is nearly as good), and the `Ne5` Tried
+  move says material "stays level for now" where White is a pawn down until it recaptures
+  on c3. I left the model's text as it was written rather than correct it by hand.
 - **Only three moments are coached.** A game with more decisive mistakes gets coaching on
   up to three, chosen by size, with a slot kept for a strong move when the game has one; the
   rest are labelled in the move list but not explained.
@@ -234,7 +239,7 @@ rules library and piece licenses. Font licenses ship in
 
 ## Time spent
 
-About 138 minutes of logged work, against the brief's suggested 4 hours. The per-session log is in [TIMELOG.md](TIMELOG.md).
+About 145 minutes of logged work, against the brief's suggested 4 hours. The per-session log is in [TIMELOG.md](TIMELOG.md).
 
 | Part | Minutes |
 |------|---------|
@@ -243,9 +248,9 @@ About 138 minutes of logged work, against the brief's suggested 4 hours. The per
 | Core build | 18 |
 | Prompt and context engineering | 5 |
 | Frontend | 28 |
-| Testing and evaluation | 27 |
+| Testing and evaluation | 34 |
 | Write-up | 5 |
-| **Total** | 138 |
+| **Total** | 145 |
 
 ## AI usage
 
@@ -253,8 +258,10 @@ Built with two coding agents: Claude Code for most of the project, and OpenAI Co
 web page, the browser engine and the layout prototypes. Every design decision was made with
 me in a question-and-answer planning session, recorded in [docs/PLAN.md](docs/PLAN.md),
 [GLOSSARY.md](GLOSSARY.md) and [docs/adr/](docs/adr/). The agent conversation is in
-[transcripts/](transcripts/), with the messages only; the commits record the tool calls and
-their results. After that conversation, review rounds had three AI models (Claude,
-GPT and Gemini) review the repo read-only against the brief. The last commits fix what they
-found: material claims that ran past the point the Fact sheet gave them for, an
-unsupported "guards" claim in the example, and Tried moves graded from a second search.
+[transcripts/](transcripts/), with the messages only; the tool calls are left out, and the
+commits record the changes they made. After that conversation, review rounds had three AI models
+(Claude, GPT and Gemini) review the repo read-only against the brief. The last commits fix
+what they found: material claims that ran past the point the Fact sheet gave them for or
+stopped in the middle of an exchange, an unsupported "guards" claim in the example, notes
+misread as "no checks available", Tried moves graded from a second search, and write-up
+claims the code didn't back.

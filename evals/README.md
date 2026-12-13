@@ -72,9 +72,10 @@ and `9065078`.
   each concrete claim in the five against its Fact sheet and the board. Every material count
   ("you finish up 2 pawns", "leaves you down 3 pawns") and every attack and defence
   ("`e4` Black's pawn also attacks your knight on f3", "`Nc2`, which also defends b4") has a
-  matching note. One claim has no note behind it: "`Bg4` ... pinning the knight on f3" is
-  true on the board, but pins aren't computed, so the rule against unsupported tactical
-  claims is followed well but not perfectly. Phrases such as "your stranded bishop" are
+  matching note. Two claims have no note behind them, though both are true on the board:
+  "`Bg4` ... pinning the knight on f3" (pins aren't computed) and, after `Bb7`, "your bishop
+  is already safe". The rule against unsupported tactical claims is followed well but not
+  perfectly. Phrases such as "your stranded bishop" are
   interpretation, not facts.
 - **Run 2's prose claims now trace to computed facts.** In run 1 the coach wrote "`Nf2+`
   forks your king and pieces", which was true (I checked it on the board) but not stated
