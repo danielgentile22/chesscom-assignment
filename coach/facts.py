@@ -101,6 +101,14 @@ def move_facts(board: chess.Board, move: chess.Move, me: chess.Color) -> MoveFac
         loose = not after.attackers(not mover, square)
         if loose or PIECE_VALUES[target.piece_type] > moved_value:
             threatens.append(describe(after, square, with_color=True))
+    defends = [
+        describe(after, square, with_color=True)
+        for square in after.attacks(move.to_square)
+        if (target := after.piece_at(square))
+        and target.color == mover
+        and target.piece_type != chess.KING
+        and after.attackers(not mover, square)
+    ]
     return MoveFacts(
         san=board.san(move),
         by_reviewed_player=mover == me,
@@ -108,6 +116,7 @@ def move_facts(board: chess.Board, move: chess.Move, me: chess.Color) -> MoveFac
         is_mate=after.is_checkmate(),
         captured=captured,
         threatens=threatens,
+        defends=defends,
     )
 
 
@@ -119,7 +128,7 @@ def line_facts(board: chess.Board, line: EngineLine, me: chess.Color) -> LineFac
         move = walk.parse_san(san)
         moves.append(move_facts(walk, move, me))
         walk.push(move)
-    return LineFacts(move_san=line.move_san, moves=moves)
+    return LineFacts(move_san=line.move_san, moves=moves, material_end=material(walk, me))
 
 
 def outcome(game: Game, color: Color) -> str:

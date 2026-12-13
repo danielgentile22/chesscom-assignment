@@ -31,7 +31,7 @@ from coach.models import (
 )
 from coach.verify import expected_standing, feedback, mentioned_moves, verify_explanation
 
-PROMPT_VERSION = "v3"
+PROMPT_VERSION = "v4"
 DEFAULT_MODEL = "claude-opus-5-5"
 EFFORT = "medium"
 MAX_TOKENS = 16000
@@ -54,7 +54,10 @@ its findings to the player in plain language. You never judge positions yourself
 
 Rules:
 1. Ground every statement in the fact sheet. Moves, lines, numbers and tactical facts come \
-only from it. If the fact sheet doesn't support a claim, leave the claim out.
+only from it. If the fact sheet doesn't support a claim, leave the claim out. Say that a piece \
+attacks, defends or guards something only when a note in the fact sheet says so. A material \
+balance applies only at the point the fact sheet gives it for: after the opponent's reply, or \
+at the end of a line.
 2. Mention only moves listed under ALLOWED MOVES, and write every move in backticks, like \
 `Nxe5`. Name squares and pieces in plain words ("the knight on f3"), never in backticks. \
 When you quote several moves in a row, they must follow one engine line in its exact order.
@@ -153,18 +156,24 @@ def _move_note(f: MoveFacts) -> str | None:
         notes.append(f"captures {f.captured}")
     if f.threatens:
         notes.append("attacks " + ", ".join(f.threatens))
+    if f.defends:
+        notes.append("defends pieces under attack: " + ", ".join(f.defends))
     return "; ".join(notes) if notes else None
 
 
-def _line_block(m: KeyMoment, title: str, line: EngineLine, facts: LineFacts) -> list[str]:
-    """One engine line, then a note for every move in it that checks, captures or threatens."""
-    out = [f"- {title}: `{numbered_line(m, line)}` -> win chance {line.win_pct:.0f}%"]
+def _line_block(m: KeyMoment, me: str, title: str, line: EngineLine, facts: LineFacts) -> list[str]:
+    """One engine line, then a note for every move in it that checks, captures, threatens or
+    defends."""
+    out = [
+        f"- {title}: `{numbered_line(m, line)}` -> win chance {line.win_pct:.0f}%; "
+        f"material at the end of the line: {_material(facts.material_end, me)}"
+    ]
     notes = [
         f"    - `{label}`: {note}"
         for label, f in zip(move_labels(m, line), facts.moves, strict=True)
         if (note := _move_note(f))
     ]
-    return out + (notes or ["    - no checks, captures or threats in this line"])
+    return out + (notes or ["    - no checks, captures, threats or defences in this line"])
 
 
 def _subject(sheet: FactSheet) -> list[str]:
@@ -208,7 +217,7 @@ def render_fact_sheet(sheet: FactSheet) -> str:
         + (f" ({m.win_loss:.0f} points lost)" if m.win_loss >= 1 else ""),
         f"- Standing after the move: {expected_standing(m.win_after).value}",
         f"- Material before the move: {_material(sheet.material_before, me)}",
-        "- Material after the move and the opponent's best reply: "
+        "- Material right after the move and the opponent's best reply (before any recapture): "
         + _material(sheet.material_after_line, me),
     ]
     if clock := _clock(m.clock_seconds):
@@ -227,17 +236,17 @@ def render_fact_sheet(sheet: FactSheet) -> str:
     tried = sheet.played_in_game is not None
     if all(line.move_uci != m.played.move_uci for line in m.best_lines):
         title = "Move tried (not played in the game)" if tried else "Move played"
-        out += _line_block(m, title, m.played, sheet.played_facts)
+        out += _line_block(m, me, title, m.played, sheet.played_facts)
     for rank, (line, facts) in enumerate(zip(m.best_lines, sheet.best_facts, strict=True), 1):
         same = " (the move played)" if line.move_uci == m.played.move_uci else ""
         same = " (the move tried)" if same and tried else same
         if tried and line.move_uci == sheet.played_in_game.move_uci:
             same = " (the move played in the game)"
-        out += _line_block(m, f"Engine choice {rank}{same}", line, facts)
+        out += _line_block(m, me, f"Engine choice {rank}{same}", line, facts)
     if tried and sheet.played_in_game_facts:
         game = sheet.played_in_game
         if all(line.move_uci != game.move_uci for line in m.best_lines):
-            out += _line_block(m, "Move played in the game", game, sheet.played_in_game_facts)
+            out += _line_block(m, me, "Move played in the game", game, sheet.played_in_game_facts)
 
     out += ["", f"PIECES LEFT IN DANGER BY THE MOVE {'TRIED' if tried else 'PLAYED'}"]
     if sheet.pieces_in_danger:

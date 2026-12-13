@@ -128,6 +128,8 @@ class MoveFacts(BaseModel):
     captured: str | None  # e.g. "Black's knight on d4"
     # pieces of the other side the moved piece now attacks that are undefended or worth more
     threatens: list[str]  # e.g. ["Black's queen on d8"]
+    # pieces of the mover's own side the moved piece now defends that the other side attacks
+    defends: list[str] = []  # e.g. ["White's knight on f3"]
 
 
 class LineFacts(BaseModel):
@@ -135,6 +137,7 @@ class LineFacts(BaseModel):
 
     move_san: str
     moves: list[MoveFacts]
+    material_end: int = 0  # Reviewed player minus opponent, in pawns, after the whole line
 
 
 class FactSheet(BaseModel):
