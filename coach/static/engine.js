@@ -13,10 +13,12 @@ class Stockfish {
         worker.terminate();
         reject(new Error("Browser Stockfish stopped responding. Please retry."));
       }
+      this.cancel = fail;
       worker.onerror = fail;
       worker.onmessage = ({ data }) => {
         if (data.startsWith(finished)) {
           clearTimeout(timeout);
+          this.cancel = null;
           resolve(data);
         } else {
           onLine?.(data);
@@ -55,7 +57,10 @@ class Stockfish {
     return lines.filter(Boolean);
   }
 
-  close() { this.worker.terminate(); }
+  close() {
+    if (this.cancel) this.cancel();
+    else this.worker.terminate();
+  }
 }
 
 export async function analyze(selection, post, progress) {

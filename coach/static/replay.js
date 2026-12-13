@@ -257,7 +257,7 @@ export function openReview(game, review) {
     }
     best.append(compare);
     article.append(best);
-    if (!moment) {
+    if (!moment || review.notice) {
       article.append(element("p", "Rewind one move to try an alternative on the board, or select a Key moment for coaching."));
       return;
     }
@@ -311,7 +311,7 @@ export function openReview(game, review) {
       choice.setAttribute("aria-pressed", moments[i].ply === index - 1);
     }
     article.replaceChildren();
-    if (review.notice) article.append(element("p", review.notice, "warning"));
+    if (review.notice && !branch) article.append(element("p", review.notice, "warning"));
     if (branch) showBranch();
     else {
       showScore(pos, game.color);

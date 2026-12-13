@@ -104,13 +104,14 @@ def test_invalid_browser_result_is_rejected(client, completed):
     assert client.post("/jobs", json=completed).status_code == 422
 
 
-def test_job_failure_is_safe_to_display(client, monkeypatch, completed):
+def test_coaching_failure_preserves_replay(client, monkeypatch, completed):
     monkeypatch.setattr(web, "review_game", AsyncMock(side_effect=ValueError("private details")))
     client.get("/players/trapped/games")
     job_id = client.post("/jobs", json=completed).json()["id"]
     job = client.get("/jobs/" + job_id).json()
-    assert job["stage"] == "failed" and job["error"]
-    assert "private details" not in job["error"]
+    assert job["stage"] == "done"
+    assert job["review"]["notice"] and len(job["review"]["moves"]) == 14
+    assert "private details" not in str(job)
     assert client.get("/jobs/unknown").status_code == 404
 
 
@@ -126,12 +127,16 @@ def test_poll_and_duplicate_starts(client, completed):
 
 
 def test_local_example_is_playable(client):
-
     page = client.get("/")
     assert page.status_code == 200 and "/static/app.js" in page.text
     for path in (
         "app.js",
         "style.css",
+        "replay.js",
+        "engine.js",
+        "vendor/chess.min.js",
+        "vendor/stockfish/stockfish-19-lite-single.js",
+        "vendor/stockfish/stockfish-19-lite-single.wasm",
         "vendor/board.min.js",
         "vendor/pieces/standard.svg",
         "vendor/extensions/arrows/arrows.svg",
@@ -153,3 +158,25 @@ def test_local_example_is_playable(client):
         board.push_san(move["san"])
         assert board.fen() == move["fen"]
     assert len(example["review"]["moves"]) == 62
+
+
+def test_replay_survives_zero_key_moments(trap_game, completed):
+    first = web.FirstPass.model_validate(completed)
+    analysis = first.analyze(trap_game)
+    analysis.key_moments = []
+    view = web.review_view(analysis)
+    assert view["moments"] == []
+    assert len(view["moves"]) == 14
+    assert view["moves"][-1].san == "Nf3#"
+
+
+def test_deep_pass_cannot_replace_game_moves(trap_game, completed):
+    search = web.CompletedSearch.model_validate(completed)
+    analysis = search.analyze(trap_game)
+    original = [(m.san, m.fen, m.cp) for m in analysis.replay]
+    assert analysis.key_moments
+    search.deep[0].reverse()
+    result = web.deepen(analysis, search.deep)
+    assert [(m.san, m.fen, m.cp) for m in result.replay] == original
+    with pytest.raises(ValueError):
+        web.deepen(analysis, search.deep + [search.deep[0]])

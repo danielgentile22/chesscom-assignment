@@ -50,4 +50,3 @@ export function markPosition(board, moment) {
   }
   board.context.setAttribute("aria-label", `Before move ${moment.number}. ${descriptions.join(". ")}.`);
 }
-

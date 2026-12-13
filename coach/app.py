@@ -5,7 +5,6 @@ from pathlib import Path
 from typing import Annotated
 from uuid import uuid4
 
-import anthropic
 import httpx
 from dotenv import load_dotenv
 from fastapi import BackgroundTasks, FastAPI, HTTPException
@@ -151,16 +150,13 @@ async def run_job(job: Job, game: Game, analysis: GameAnalysis) -> None:
             game, job.selection.username, progress=job.report, analysis=analysis
         )
         job.review = review_view(analysis, result)
-    except anthropic.AnthropicError:
+    except Exception as exc:
+        # A coaching/provider failure should never discard the completed game replay.
+        logging.error("Coaching for %s failed (%s)", job.id, type(exc).__name__)
         job.review = review_view(analysis)
         job.review["notice"] = (
-            "Coaching unavailable. Check the Anthropic API settings. Engine analysis is ready."
+            "Coaching unavailable. Check the API settings. You can still review every move."
         )
-    except Exception as exc:
-        logging.error("Review %s failed (%s)", job.id, type(exc).__name__)
-        job.error = "Couldn’t finish this review. Try another game."
-        job.stage = "failed"
-        return
     job.stage, job.fraction = "done", 1
 
 
