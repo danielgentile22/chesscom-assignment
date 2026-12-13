@@ -30,6 +30,9 @@ def tried_moment(
         raise TryError("The engine line isn't legal from this position.") from None
     if tried.move_uci == moment.played.move_uci:
         raise TryError("That's the move from the game; its explanation is already shown.")
+    # One of the engine's own choices keeps its deep line, so the grade, the line and the
+    # Fact sheet agree with the moment instead of a second, slightly different search.
+    tried = next((ln for ln in moment.best_lines if ln.move_uci == tried.move_uci), tried)
     return _moment(moment.ply, board, moment.clock_seconds, tried, moment.best_lines, s)
 
 

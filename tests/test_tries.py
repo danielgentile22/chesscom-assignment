@@ -23,6 +23,14 @@ def test_tried_move_is_graded_against_the_deep_lines():
     assert tried_moment(trap_moment(), BEST).classification != Classification.BLUNDER
 
 
+def test_an_engine_choice_keeps_its_deep_line():
+    # a fresh restricted search scores Bxf7+ lower, but the moment's own deep line is used
+    weaker = SearchLine(score=-300, mate=False, pv=["c4f7", "e8e7"])
+    tried = tried_moment(trap_moment(), weaker)
+    assert tried.played == trap_moment().best_lines[0]
+    assert tried.classification == Classification.ONLY_MOVE
+
+
 def test_game_move_and_illegal_lines_are_refused():
     with pytest.raises(TryError):
         tried_moment(trap_moment(), SearchLine(score=0, mate=False, pv=["e5f7"]))  # the game move
