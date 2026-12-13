@@ -61,6 +61,22 @@ An **Unverified explanation** failed a check after one retry. Checks cover move
 mentions, classification and standing. They cannot verify every tactical claim
 in prose. Only checked explanations contribute to the summary.
 
+## Evaluation
+
+Grounded explanations (the Fact sheet in the prompt) against an ungrounded baseline (the
+move list only), on 27 Key moments from 9 games by players rated about 1100, 1550 and 2200.
+Both are scored by the same verifier.
+
+| | Grounded | Ungrounded |
+|---|---|---|
+| Explanations with an invented move | 0/27 | 10/27 (37%) |
+| Invented moves: legal but never graded / illegal | 0 / 0 | 10 / 3 |
+| Verdict contradicts the engine | 0/27 | 12/27 (44%) |
+| Passed every check | 27/27 | 5/27 (19%) |
+
+Moves the baseline quoted from the actual game don't count as invented. Method, a hand check
+of five moments and caveats are in [evals/README.md](evals/README.md).
+
 ## Local state and CLI
 
 Run one local worker. Restarting it clears the recent game lists and coaching

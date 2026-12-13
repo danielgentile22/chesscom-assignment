@@ -12,6 +12,7 @@ Time spent on the take-home, split by part of the project. Times are wall-clock,
 | 2026-12-13 | 09:44 | 09:45 | 1 | Planning | UI requirements round 1, checked two game records and documented full replay cases |
 | 2026-12-13 | 10:04 | 10:19 | 15 | Frontend | Browser Stockfish, full replay, coaching positions, annotations, variations, desktop layout prototypes and verification (48 tests passing) |
 | 2026-12-13 | 10:26 | 10:27 | 1 | Frontend | Adopted desktop layout B, checked replay controls and Summary at five desktop sizes |
+| 2026-12-13 | 10:30 | 10:38 | 8 | Testing and evaluation | Grounded vs ungrounded evaluation on 27 Key moments, fairness fixes to scoring, hand check of five, write-up (51 tests passing) |
 
 ## Totals by part
 
@@ -22,8 +23,8 @@ Time spent on the take-home, split by part of the project. Times are wall-clock,
 | Core build | 14 |
 | Prompt and context engineering | |
 | Frontend | 24 |
-| Testing and evaluation | |
+| Testing and evaluation | 8 |
 | Write-up | |
-| **Total** | 93 |
+| **Total** | 101 |
 
 The AI agent transcript is exported from the coding session at the end and committed under `transcripts/`.

@@ -16,7 +16,7 @@ Enter a Chess.com username and pick one of the last 20 games. The **Game review*
 | 4. Explain | `coach/explain.py` | One model call per moment (run concurrently), JSON out; then one Summarize call over verified explanations |
 | 5. Verify | `coach/verify.py` | Code only: moves legal and in the fact sheet, verdict matches engine; one retry with feedback, else mark unverified |
 | 6. UI | `coach/app.py`, `coach/static/` | Desktop loading screen, browser engine, FastAPI coaching job, complete Game replay, annotations, graph and interactive variations |
-| 7. Evaluate | `evals/` | Grounded vs ungrounded on the same moments, about 8 games from 2–3 players at different ratings; count invented moves, illegal moves, contradictions; hand-check about 5 |
+| 7. Evaluate | `evals/` | Grounded vs ungrounded on the same moments: 9 games, 3 players at about 1100, 1550 and 2200; count invented moves (moves played in the game don't count), illegal moves, contradictions; hand-check 5 |
 
 Stages pass typed models: `Game`, `KeyMoment`, `FactSheet`, `Explanation`, `VerifiedReview`.
 
