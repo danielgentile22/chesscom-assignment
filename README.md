@@ -87,7 +87,7 @@ records why the work is split into narrow calls with a closed list of allowed mo
   is not in the fact sheet's moves") instead of silently retrying.
 - **Rating-aware depth.** Below 1200 the coach names the basic idea; above 2000 it talks in
   concrete lines.
-- **Summary from checked text only,** so it can't repeat an unverified claim.
+- **Summary from checked text only:** it uses only explanations that passed the checks.
 - **Model:** Claude Opus 5.5 at medium effort, with server-side refusal fallback. Answers are
   cached on disk by prompt version, model, prompt and schema, so re-runs are free.
 
@@ -115,7 +115,7 @@ verifier doesn't make the prose right either. A review of run 2's output found m
 claims carried past the point the Fact sheet gave them for, and a false "guards" claim.
 That led to the end-of-line material and defence facts described above (run 3). In a hand
 check of five run-3 explanations, every material count, attack and defence matched a note;
-one true claim (a pin) had no note behind it. Method, the hand check and caveats are in
+two true claims (a pin and a safety claim) had no note behind them. Method, the hand check and caveats are in
 [evals/README.md](evals/README.md).
 
 ## Limitations
@@ -239,7 +239,7 @@ rules library and piece licenses. Font licenses ship in
 
 ## Time spent
 
-About 145 minutes of logged work, against the brief's suggested 4 hours. The per-session log is in [TIMELOG.md](TIMELOG.md).
+About 147 minutes of logged work, against the brief's suggested 4 hours. The per-session log is in [TIMELOG.md](TIMELOG.md).
 
 | Part | Minutes |
 |------|---------|
@@ -248,9 +248,9 @@ About 145 minutes of logged work, against the brief's suggested 4 hours. The per
 | Core build | 18 |
 | Prompt and context engineering | 5 |
 | Frontend | 28 |
-| Testing and evaluation | 34 |
+| Testing and evaluation | 36 |
 | Write-up | 5 |
-| **Total** | 145 |
+| **Total** | 147 |
 
 ## AI usage
 
