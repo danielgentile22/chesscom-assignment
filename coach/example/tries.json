@@ -20,10 +20,10 @@
   "verified": true,
   "issues": [],
   "explanation": {
-   "headline": "Nxg7: a sound knight sacrifice that wins pawns",
-   "what_happened": "You tried `Nxg7`, giving up the knight on f5 for the g7 pawn. It is the engine's top choice. After `Kxg7` you are briefly down material, but `Bxh6+` `Kg8` `Nxe5` `Qf6` collects two more pawns and the material ends up level.",
-   "why_it_matters": "The sacrifice strips the black king of the g7 and h6 pawns and wins the e5 pawn, keeping your win chance at 57%. The game move `Ng3` let Black play `Nxe3` `Rxe3` `exd4` `cxd4` `Bd5`, trading off your strong bishop and dropping you to 47%. Quieter tries like `Rad1` (met by `Bxf5`) or `Qd3` also only reach about 48-49%.",
-   "lesson": "When your knight is already deep in the enemy kingside, check whether a sacrifice on the king's pawn cover wins enough pawns to cover the material before you retreat it.",
+   "headline": "Nxg7 sacrifice: the engine's top choice",
+   "what_happened": "You tried `Nxg7`, giving up the knight for the g7 pawn and hitting the rook on e8. After `Kxg7` you're down material for now, but `Bxh6+` and `Nxe5` win back pawns in the engine line.",
+   "why_it_matters": "In the main line `Nxg7 Kxg7 Bxh6+ Kg8 Nxe5 Qf6`, material ends up level, your knight on e5 attacks the c6 pawn, and Black's king shelter is gone, keeping your win chance at 57%. The game move `Ng3` let Black trade with `Nxe3 Rxe3 exd4 cxd4 Bd5`, giving up your active setup and dropping you to 47%. Quieter tries like `Rad1` allowed `Bxf5` and simplification, around 49%.",
+   "lesson": "When your pieces are pointed at the enemy king, check sacrifices that rip open its pawn cover before retreating an attacking piece.",
    "verdict": "best",
    "standing_after": "balanced"
   }
@@ -49,10 +49,10 @@
   "verified": true,
   "issues": [],
   "explanation": {
-   "headline": "Rad1 is solid, but Nxg7 was stronger",
-   "what_happened": "`Rad1` is a playable developing move that keeps things balanced, but it drops your win chance from 57% to 49%. It's still a bit better than the `Ng3` you played in the game (47%).",
-   "why_it_matters": "After `Rad1`, Black can trade off your active knight with `Bxf5`; after `Bxf5` the push `e4` attacks your knight on f3, and after `Bxg6` `fxg6` material is level but your kingside pressure is gone. The engine prefers striking first with `Nxg7`: after `Kxg7` `Bxh6+` `Kg8` `Nxe5` `Qf6` you have won back the piece with pawns, material is level, and the black king is stripped of cover. With about a minute left in blitz, a quiet move is understandable, but here the knight on f5 was a short-lived asset.",
-   "lesson": "When a piece deep in enemy territory is about to be traded off, look first for a sacrifice that cashes in its activity before the opponent removes it.",
+   "headline": "Rad1 is playable, but Nxg7 was sharper",
+   "what_happened": "You tried `Rad1`, a quiet developing move that the engine rates as good, though it lets your edge slip from 57% to 49%. It is still slightly better than `Ng3`, the move you actually played.",
+   "why_it_matters": "After `Rad1`, Black can trade off your strong knight on f5 with `Bxf5`. After `Bxf5` `e4`, the pawn attacks your knight on f3, and after `Bxg6` `fxg6` the position is level and balanced. The engine prefers the sacrifice `Nxg7`: after `Kxg7` `Bxh6+` `Kg8` `Nxe5` `Qf6`, you have won back two pawns for the knight while Black's king is stripped of cover, and that keeps your edge.",
+   "lesson": "When your pieces are aimed at the enemy king and a defending pawn can be taken, calculate the sacrifice before playing a quiet developing move.",
    "verdict": "good",
    "standing_after": "balanced"
   }
@@ -78,10 +78,10 @@
   "verified": true,
   "issues": [],
   "explanation": {
-   "headline": "Solid queen move, but it misses the g7 sacrifice",
-   "what_happened": "You tried `Qd3`, which defends the pawns on c3 and d4, the bishop on e3 and the knight on f5. It is playable, but it drops the edge from 57% to 48% and leaves the game balanced.",
-   "why_it_matters": "After `Qd3`, Black's best is `exd4`, hitting your bishop on e3. Play continues `N5xd4` `Nxe3` `Rxe3` `Bd5`: material is level and the tension is gone, much like the `Ng3` line from the game. The engine prefers `Nxg7` `Kxg7` `Bxh6+` `Kg8` `Nxe5` `Qf6`, which rips open Black's kingside and keeps your 57% while material stays level.",
-   "lesson": "When your knight sits on f5 next to a kingside with weakened pawns, check the sacrifices against the king before choosing a safe consolidating move.",
+   "headline": "Solid queen move, but it misses the knight sacrifice",
+   "what_happened": "You tried `Qd3`, which defends your pawns on c3 and d4, your bishop on e3 and your knight on f5. The engine rates it good: playable, though it lets the position drift to balanced.",
+   "why_it_matters": "After `Qd3` Black's best is `exd4`, hitting your bishop on e3, and after `N5xd4` `Nxe3` `Rxe3` `Bd5` material ends level, with your win chance down from 57% to 48%. The engine's choice `Nxg7` keeps your edge: after `Kxg7` `Bxh6+` `Kg8` `Nxe5` `Qf6` you win back the pawns, ending level in material while Black's king cover is gone. It still beats the game move `Ng3`, which allows `Nxe3` and the same trades.",
+   "lesson": "When your pieces are aimed at the enemy king, check sacrifices that break open its pawn cover before you settle for a consolidating move.",
    "verdict": "good",
    "standing_after": "balanced"
   }
@@ -107,10 +107,10 @@
   "verified": true,
   "issues": [],
   "explanation": {
-   "headline": "Bd3 retreats safely but drops the h3 pawn",
-   "what_happened": "You tried `Bd3`, pulling the bishop back from g6. It's playable, but Black answers `Bxh3`, grabbing the h3 pawn, and after `Qf2 Qxf2+ Kxf2 Be6` you reach a queenless position a pawn down (win chance 42% \u2192 32%).",
-   "why_it_matters": "`Bd3` does nothing to stop `Bxh3`, so the h3 pawn simply falls and you're forced into trading queens with less material. The game move `Be4` instead attacks the pawn on c6 and defends the knight on f3. After `Rac8 Qf2 Qd6 b4 Bb8`, material stays level and you keep your queen active. `Bc2` runs into the same `Bxh3` problem as `Bd3`.",
-   "lesson": "When retreating an attacked piece, pick the square that also creates a threat or guards your weak points, rather than one that just gets it out of the way.",
+   "headline": "Bd3 lets Black grab the h3 pawn",
+   "what_happened": "You retreated the bishop with `Bd3`, which is playable, but after `Bxh3` Black wins your h3 pawn. The engine line continues `Qf2 Qxf2+ Kxf2 Be6`, trading queens and leaving you a pawn down.",
+   "why_it_matters": "The game move `Be4` defends your knight on f3 and attacks the pawn on c6, so Black must spend time with `Rac8` to defend it, and after `Qf2 Qd6 b4 Bb8` material stays level. With `Bd3` you lose that activity, and the h3 pawn falls with no compensation, dropping your win chance from 42% to 32%.",
+   "lesson": "When retreating a piece under fire, pick the square that also defends your other pieces and creates a threat, so the opponent has no free move to collect loose pawns.",
    "verdict": "good",
    "standing_after": "opponent"
   }
@@ -136,10 +136,10 @@
   "verified": true,
   "issues": [],
   "explanation": {
-   "headline": "Bc2 drops the h3 pawn; Be4 keeps balance",
-   "what_happened": "After `Bc2`, Black simply takes with `Bxh3`, and after `Qf2 Qxf2+ Kxf2 Be6` you reach an endgame a pawn down. Your win chance drops from 42% to 31%.",
-   "why_it_matters": "The game move `Be4` attacks the pawn on c6 and defends your knight on f3, so Black must spend time with `Rac8`, and after `Qf2 Qd6 b4 Bb8` material stays level. Retreating to c2 does nothing active, which leaves Black free to grab the h3 pawn and trade queens. In the final position of that line, after `Qxf2+`, Black's queen was also hitting your bishop on c2.",
-   "lesson": "When retreating an attacked piece, prefer the square where it creates a threat or defends something, so your opponent has no free tempo to grab loose pawns.",
+   "headline": "Bc2 drops the h3 pawn; Be4 holds",
+   "what_happened": "You tried `Bc2`, retreating the bishop, but Black answers `Bxh3`, grabbing your h3 pawn, and after `Qf2 Qxf2+ Kxf2 Be6` you reach an endgame a pawn down. The game move `Be4` was the engine's top choice.",
+   "why_it_matters": "`Be4` does more: it defends your knight on f3 and attacks the c6 pawn, so after `Rac8` you continue `Qf2`, hitting the queen while guarding g2, f3 and d4, and material stays level after `Qd6 b4 Bb8`. With `Bc2` the bishop guards none of that, and your chances drop from 42% to 31%. Note that in the `Bc2` line the queen trade even leaves Black's queen check hitting your bishop on c2 before you recapture.",
+   "lesson": "When retreating an attacked piece, pick the square where it also defends your weak points and creates threats, not just a safe one.",
    "verdict": "inaccuracy",
    "standing_after": "opponent"
   }
@@ -165,10 +165,10 @@
   "verified": true,
   "issues": [],
   "explanation": {
-   "headline": "`b4` holds the balance on the queenside",
-   "what_happened": "You tried `b4`, the engine's top choice, keeping the win chance at 42% and the material level. In the game you played `Rad1`, which dropped to 27% after `Bxa2` won your a2 pawn.",
-   "why_it_matters": "After `b4 Bb8 Re3 Re7 Rae1 Rce8` neither side has any checks, captures or threats; both just double rooks on the e-file and material stays level. Compare `Rad1`: it defends the d4 pawn but lets `Bxa2` take a pawn, and after `Ra1 Bb3 Bd3 Bb6` you remain a pawn down. Even `Ne5` ends a pawn short after `b4 a3 Bb3 Bd3 bxc3`.",
-   "lesson": "Before making a natural developing move, check which of your pawns it leaves unprotected, especially loose wing pawns that an enemy bishop can grab.",
+   "headline": "`b4` keeps the balance and the queenside intact",
+   "what_happened": "You tried `b4`, the engine's top choice, which keeps the position balanced at 42%. The main line runs `b4` `Bb8` `Re3` `Re7` `Rae1` `Rce8`, with both sides simply stacking rooks on the e-file and material level.",
+   "why_it_matters": "Compare the game move `Rad1`: it defends the d4 pawn but allows `Bxa2`, and after `Ra1` `Bb3` `Bd3` `Bb6` you end up a pawn down with your win chance dropping to 27%. Other tries like `Ne5` also let Black's queenside pawns come at you with `b4` and later `bxc3`. With `b4` you avoid all of that and keep a calm, level middlegame.",
+   "lesson": "Before making a natural developing move, check which of your pawns it leaves hanging, and prefer a move that closes those weaknesses first.",
    "verdict": "best",
    "standing_after": "balanced"
   }
@@ -194,10 +194,10 @@
   "verified": true,
   "issues": [],
   "explanation": {
-   "headline": "Ne5 keeps the balance, unlike the game's Rad1",
-   "what_happened": "You tried `Ne5`, centralising the knight. The engine rates it good, only a point behind its top choice `b4`, and the position stays balanced.",
-   "why_it_matters": "After `Ne5`, Black's best is `b4`, and following `a3` `Bb3` `Bd3` `bxc3` you end up a pawn down, yet the win chance holds at 41%, so the knight's activity compensates. The engine's first choice `b4` with `Bb8` `Re3` `Re7` `Rae1` `Rce8` keeps material level at 42%. By contrast, the game's `Rad1` allowed `Bxa2`, dropping your win chance to 27%.",
-   "lesson": "In blitz with under a minute left, prefer active, safe moves that keep your pawns protected over passive rook moves that let the opponent grab material.",
+   "headline": "Ne5 keeps the balance, unlike Rad1",
+   "what_happened": "You tried `Ne5`, an active knight jump that keeps the position balanced, nearly matching the engine's top choice `b4`. In the game you played `Rad1`, which let Black grab a pawn with `Bxa2`.",
+   "why_it_matters": "After `Ne5` the engine expects `b4` `a3` `Bb3` `Bd3` `bxc3`, where Black's bishop on b3 defends the pawn on f7 and the line stops mid-exchange with White able to recapture on c3, so material stays level for now. The engine's choice `b4` instead fixes the queenside and follows with `Re3` and `Rae1`, quietly building on the e-file. Both are far better than `Rad1`, which dropped your win chance to 27% after `Bxa2` `Ra1` `Bb3`.",
+   "lesson": "In blitz, before making a quiet rook move, check whether it leaves a pawn like a2 hanging, and prefer active moves that keep your pawns protected.",
    "verdict": "good",
    "standing_after": "balanced"
   }
@@ -223,10 +223,10 @@
   "verified": true,
   "issues": [],
   "explanation": {
-   "headline": "`Bd3` keeps you in the game",
-   "what_happened": "You tried `Bd3`, a solid retreat that costs only about 2 points of win chance (42% to 40%). The engine's top choice was `b4`, and it rates both moves close together.",
-   "why_it_matters": "Unlike the game move `Rad1`, `Bd3` doesn't let Black play `Bxa2` and win your a-pawn. After `Rad1`, the engine line `Bxa2` `Ra1` `Bb3` `Bd3` `Bb6` leaves you a pawn down at 27%. `b4` was slightly more precise: after `Bb8` `Re3` `Re7` `Rae1` `Rce8`, material stays level and you can build up quietly on the e-file.",
-   "lesson": "Before making a natural developing move in blitz, especially with little time left, check whether it leaves a pawn on your back ranks undefended for a grab.",
+   "headline": "`Bd3` keeps you in the game, unlike `Rad1`",
+   "what_happened": "You tried `Bd3`, which the engine rates as a playable move: your win chance only slips from 42% to 40%. In the game you chose `Rad1`, which let Black grab a pawn with `Bxa2`.",
+   "why_it_matters": "After `Bd3` the engine's best reply is `Bd5`, and the line goes `Ne5 Rxe5 Rxe5 Qxe5`. It stops mid-exchange with you able to recapture on e5, so material is not settled there. The top choice `b4` keeps everything level with a quiet plan of `Bb8`, `Re3`, `Re7`, `Rae1`, `Rce8`, while `Rad1` allowed `Bxa2` and `Bb3`, leaving you a pawn down.",
+   "lesson": "Before making a natural developing move like a rook to d1, check which loose pawns it leaves behind, because a stronger opponent will often just collect them.",
    "verdict": "good",
    "standing_after": "opponent"
   }
